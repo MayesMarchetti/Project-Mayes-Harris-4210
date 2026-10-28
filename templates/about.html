@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}About - Georgia Outdoors{% endblock %}
+
+{% block content %}
+<h1>About</h1>
+
+<p class="lead">
+    Georgia Outdoors maps the public lands in Georgia where you can hunt, fish,
+    or hike, so you can find a place near you and see who manages it.
+</p>
+
+<h2 class="h5 mt-4">Where the data comes from</h2>
+<ul>
+    <li>USGS Protected Areas Database of the United States (PAD-US)</li>
+    <li>Georgia Department of Natural Resources lands layer</li>
+    <li>U.S. Census Bureau county boundaries</li>
+    <li>Map tiles &copy; OpenStreetMap contributors</li>
+</ul>
+
+<p>
+    Activities are tagged by simple rules (for example, every wildlife
+    management area is tagged for hunting), and each description is written
+    only from the facts stored in the database.
+</p>
+
+<div class="alert alert-warning">
+    Boundaries and activities are approximate. Always check the managing
+    agency's regulations before you go.
+</div>
+{% endblock %}

@@ -1,57 +1,167 @@
+<!--
+  This top block is yours: fill it in from prd.md in Phase 1 and keep it true to
+  the end. It is graded in every phase. "Working on it", below the line, is the
+  kit's setup guide — keep the parts that still apply.
+-->
+
 # Georgia Outdoors
 
-A map of public hunting, fishing, and hiking areas in Georgia. Area boundaries, activities, and descriptions are stored in MySQL and served to the map by a small Flask server.
+A map of the public lands in Georgia where you can hunt, fish, or hike. Pick a city and a distance, switch activities on and off, and the map shows each matching area's boundary, who manages it, its size, and a short description, with links for directions and the managing agency. _TODO: the problem and who has it, from prd.md sections 1–4._
 
-- **Frontend:** plain HTML, CSS, and JavaScript, using [Leaflet](https://leafletjs.com/), Leaflet.markercluster, and OpenStreetMap tiles.
-- **Backend:** Flask and SQLAlchemy, with MySQL 8 spatial columns.
-- **Pipeline:** Python with geopandas and shapely. It imports PAD-US and Georgia DNR data, removes duplicates, tags activities, and writes descriptions.
+## Team
 
-## Requirements
+| Partner | GitHub | Owns | Live app |
+|---|---|---|---|
+| _TODO_ | _TODO: @username_ | _TODO: the blueprints, templates, tables and integrations that are yours_ | _TODO: https://iscs2.gcsu.edu:<port>/_ |
+| _TODO_ | _TODO_ | _TODO_ | _TODO_ |
 
-- Python 3.10 or newer
-- MySQL **8.0.19 or newer**. The project uses SRID columns, `JSON_OVERLAPS`, `LATERAL` joins, and the `INSERT … AS new` syntax.
-- An internet connection for the map tiles and CDN scripts
+Both apps run the same commit of `main`.
 
-```
+## Project documents
+
+| | What it is for |
+|---|---|
+| [`prd.md`](prd.md) | The problem, who has it, the scope and every Core feature's **Done when**. Locked after Phase 1 |
+| [`database/schema.md`](database/schema.md) | The database design and why, with a change log |
+| [`database/diagram/`](database/diagram/) | The schema diagram |
+| [`CLAUDE.md`](CLAUDE.md) | How Claude Code works on this project |
+| [`docs/doe-framework.md`](docs/doe-framework.md) | How the skills in `.claude/skills/` are built: Directive, Orchestration, Execution |
+| [Milestones](../../milestones) | **Core** (must ship) and **Nice-to-have** |
+| [Issues](../../issues) | The work, one issue per piece |
+| [Pull requests](../../pulls?q=is%3Apr) | How each piece reached `main`, and who reviewed it |
+
+## Features
+
+What the application does today. _TODO: mark each Core or Nice-to-have to match prd.md._
+
+- Map of Georgia with every public area's boundary, colored by activity, and clustered center markers
+- City search with a 10 / 25 / 50 / 100-mile radius filter
+- Hunting, fishing, and hiking toggles, any combination
+- A results list; clicking an area zooms to it and shows its details
+- Area details: description, activities, acreage, agency, county, a Google Maps directions link, and the official website
+- Works on a phone: the filters slide out from a menu button
+- A data pipeline that loads PAD-US and Georgia DNR lands into MySQL, tags activities by rule, and writes each description from the stored facts
+
+## Problem walkthrough
+
+_TODO (Phase 3): the original problem, then the exact sequence of steps one
+person takes in the application to deal with it, with a screenshot at each
+step. Not a feature tour — the story of one person with one problem, start to
+finish._
+
+## Configuration
+
+Every environment variable the app reads. **Names, never values.** Someone
+should be able to deploy this project from this README alone.
+
+| Variable | What it is for | Where to get it |
+|---|---|---|
+| `DATABASE_URL` | The MySQL connection string. On the server, the class database. Locally, optionally a MySQL server on your own computer (the data pipeline needs one) | Each partner creates a database for their own app on iscs2 and sets this from `mysql:url` with the output hidden (Module 5) |
+| `FLASK_SECRET_KEY` | Signs session cookies, so logins survive a restart | Generate one; never reuse it between apps |
+| _TODO: each API key_ | _TODO_ | _TODO: the sign-up page_ |
+
+## Tech stack
+
+- Python 3.12 / Flask
+- MySQL 8 with spatial columns (`mysql-connector-python`)
+- Bootstrap 5
+- Leaflet 1.9 and Leaflet.markercluster, with OpenStreetMap tiles
+- Data pipeline: geopandas, shapely, pyproj, SQLAlchemy (run on your own computer, never on the server)
+- Deployed with Dokku on iscs2.gcsu.edu
+- _TODO: each external API, by name_
+
+---
+
+# Working on it
+
+How to run this app, where things live, and what to do when it breaks.
+
+## Getting it running
+
+Once per project, make a virtual environment and install the packages:
+
+```bash
+python -m venv venv
+
+# macOS / Linux
+source venv/bin/activate
+# Windows
+venv\Scripts\activate
+
 pip install -r requirements.txt
 ```
 
-## 1. Create the database
+Then, every time you work on it:
 
-Run `schema.sql` in MySQL Workbench (File → Open SQL Script → Execute), or from the command line:
-
-```
-mysql -u root -p < schema.sql
-```
-
-This creates the `georgia_outdoors` database with the `areas` and `cities` tables, and fills in 28 Georgia cities. It's safe to run again.
-
-Optionally, create a dedicated user for the app instead of using root:
-
-```sql
-CREATE USER 'georgia_outdoors'@'localhost' IDENTIFIED BY 'choose-a-password';
-GRANT SELECT, INSERT, UPDATE, DELETE ON georgia_outdoors.* TO 'georgia_outdoors'@'localhost';
+```bash
+source venv/bin/activate    # Windows: venv\Scripts\activate
+python app.py
 ```
 
-## 2. Set up `.env`
+Open <http://127.0.0.1:5000>. The map, About, and the error pages all load.
+The map's data comes from the database, so with `DATABASE_URL` empty the map
+shows Georgia but no areas or cities, and says the database isn't set up.
 
-Copy `.env.example` to `.env` and fill in your MySQL details:
+If your prompt does not start with `(venv)`, the activate line did not run, and
+`python app.py` will fail with `ModuleNotFoundError: No module named 'flask'`.
 
+## What each file is
+
+| File | What it does |
+|---|---|
+| `app.py` | The app itself: the Map and About pages, `/healthz`, error pages, and blueprint registration |
+| `blueprints/areas.py` | The map's data: the `/api/cities`, `/api/areas`, `/api/areas/<id>` and `/api/areas/geojson` routes |
+| `templates/base.html` | The navbar and footer every page shares |
+| `templates/index.html` | The map page: sidebar filters plus the map. Its JavaScript calls the routes in `blueprints/areas.py` |
+| `templates/about.html` | About the site and its data sources |
+| `static/js/` | `app.js` (state, API calls, sidebar), `map.js` (Leaflet: markers, boundaries, popups), `filters.js` (city search) |
+| `static/css/style.css` | The site's styles |
+| `static/data/georgia-boundary.geojson` | A simplified state outline drawn on the map |
+| `pipeline/` | Loads the real public-lands data into MySQL. See "Loading the map data" below |
+| `requirements.txt` | The packages the web app needs (the pipeline's are in `pipeline/requirements.txt`) |
+| `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. Leave these alone |
+| `database/schema.sql`, `seed_data.sql` | The tables (`areas`, `cities`, and the kit's `examples`) and starting rows (the cities) |
+| `database/schema.md`, `database/diagram/` | Why the schema is the shape it is, with a change log, and its diagram |
+| `blueprints/examples.py`, `templates/examples.html` | The kit's example. Remove once you no longer need it (see below) |
+| `CLAUDE.md`, `prd.md`, `.github/`, `.claude/`, `docs/` | The course's process files |
+| `.env.example` | Every variable the app reads, by name, with no values |
+
+A route and a template are two halves of one page. `app.py` decides *what* the
+page says; the template in `templates/` decides *how it looks*. On the map page
+there is a third piece: the JavaScript in `static/js/`, which fetches the data
+from `blueprints/areas.py` after the page loads.
+
+## Setting up the database
+
+Load `database/schema.sql` first, then `database/seed_data.sql`. That creates
+the tables and fills in 28 Georgia cities. The `areas` table is filled by the
+pipeline. The database must be **MySQL 8.0.19 or newer**.
+
+On your own computer (MySQL Workbench, or the command line):
+
+```bash
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS georgia_outdoors"
+mysql -u root -p georgia_outdoors < database/schema.sql
+mysql -u root -p georgia_outdoors < database/seed_data.sql
 ```
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=georgia_outdoors
-DB_PASSWORD=your-password
-DB_NAME=georgia_outdoors
+
+Then put `DATABASE_URL=mysql://root:yourpassword@127.0.0.1:3306/georgia_outdoors`
+in your `.env` (percent-encode `@ / # +` in the password).
+
+## Loading the map data
+
+The pipeline runs on **your own computer**, against your local MySQL. It needs
+packages the server doesn't, so install them separately:
+
+```bash
+pip install -r pipeline/requirements.txt
 ```
 
-`.env` is listed in `.gitignore`. Never commit it.
-
-## 3. Download the source data into `raw_data/`
+### 1. Download the source data into `raw_data/`
 
 ```
 raw_data/
-  padus/                  PAD-US Georgia: a .gdb folder or a .shp file (required unless you use only DNR data)
+  padus/                  PAD-US Georgia: a .gdb folder or a .shp file
   ga_dnr_lands.geojson    written by pipeline/download_dnr.py
   counties/               Census county boundaries (.shp, .geojson, or .gpkg)
   ga_wmas.csv             optional: name, acres, phone, map_url
@@ -60,49 +170,44 @@ raw_data/
 
 | File | Where to get it |
 |---|---|
-| **PAD-US** | USGS Protected Areas Database: https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-download. Download the Georgia state file. The pipeline uses the "Fee" layer automatically and keeps only rows where `Pub_Access` is Open or Restricted Access. |
-| **GA DNR lands** | Paste the GADNRLands2015 layer URL into `DNR_REST_URL` in `pipeline/config.py`, then run `python pipeline/download_dnr.py`. It downloads the layer 1,000 records at a time. |
-| **Counties** | U.S. Census cartographic boundary files: https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html. Download "Counties" (500k). The pipeline keeps only Georgia (`STATEFP = 13`). |
-| **WMA CSV** (optional) | Any CSV with the columns `name, acres, phone, map_url`. Rows are matched to areas by name. If your column names differ, edit `WMA_CSV_COLUMNS` in `config.py`. |
-| **Water** (optional) | USGS National Hydrography Dataset, Georgia state geodatabase: https://www.usgs.gov/national-hydrography/access-national-hydrography-products. It enables the "boundary touches a lake or river" fishing rule. Without it, that rule is skipped. |
+| **PAD-US** | https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-download. Download the Georgia state file. The "Fee" layer is used, keeping only Open or Restricted Access land |
+| **GA DNR lands** | Paste the GADNRLands2015 layer URL into `DNR_REST_URL` in `pipeline/config.py`, then run `python pipeline/download_dnr.py` |
+| **Counties** | https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html. Download "Counties" (500k) |
+| **WMA CSV** (optional) | A CSV with columns `name, acres, phone, map_url`, matched to areas by name |
+| **Water** (optional) | https://www.usgs.gov/national-hydrography/access-national-hydrography-products. The Georgia state geodatabase enables the "touches a lake or river" fishing rule |
 
-> **Field names change between data versions.** All source field names are in `pipeline/config.py` (`PADUS_FIELDS`, `DNR_FIELDS`, and so on) as lists of candidate names. The DNR field names in particular are educated guesses, so check them against the layer's field list on its REST page. If a name isn't found, the pipeline stops and lists the columns the file actually has, so you can add the right one.
+`raw_data/` is in `.gitignore`. The files are large and never go to GitHub.
 
-## 4. Run the pipeline
+> **Field names change between data versions.** They're all in
+> `pipeline/config.py` as lists of candidate names. The DNR names in particular
+> are guesses; check them against the layer's REST page. If a name isn't found,
+> the pipeline stops and lists the columns the file actually has.
 
-```
+### 2. Run the pipeline
+
+```bash
 python pipeline/build_db.py
 ```
 
-It runs four steps and loads the results into MySQL:
+1. **import.py**: reads each source, reprojects it to WGS84, fixes invalid geometry, simplifies boundaries, and computes the center point, acreage, and counties.
+2. **dedupe.py**: merges PAD-US and DNR records for the same place (names match, or 80%+ overlap), and merges in the WMA CSV.
+3. **classify.py**: tags hunting, fishing, and hiking by the rules in `config.py`, recording which rule did it. Every tag is marked "likely".
+4. **describe.py**: writes a 2–3 sentence description from database fields only, including the nearest city's distance and direction.
 
-1. **import.py**: reads each source, reprojects it to WGS84, fixes invalid geometry, converts polygons to MultiPolygons, simplifies them (`SIMPLIFY_TOLERANCE_DEG`, 0.0005° by default), and computes the centroid, acreage, and counties.
-2. **dedupe.py**: merges PAD-US and DNR records that describe the same place, either because their names match or because they overlap by at least 80%. The DNR record is kept and both sources are listed in `sources`. This step also merges in the WMA CSV.
-3. **classify.py**: tags hunting, fishing, and hiking using the rules in `config.py`. Every tag is marked `"likely"`, and `activity_rules` records which rule produced it.
-4. **describe.py**: writes a 2–3 sentence description using only database fields: name, type, agency, county, acreage, activities, and the nearest city's distance and direction (from `ST_Distance_Sphere`).
+It ends with a summary: inserted, updated, skipped, errors. Re-running is safe;
+rows are matched on `source_key`, so they're updated, not duplicated.
 
-It ends with a summary of rows inserted, updated, skipped, and failed. You can re-run it at any time: rows are matched on `source_key`, so they're updated instead of duplicated. Areas that drop out of the source data are **not** deleted automatically.
+### 3. Copy the data to your live app
 
-Each step can also run on its own while you're checking things, for example `python pipeline/import.py` or `python pipeline/classify.py`. Run `python pipeline/describe.py` by itself to regenerate descriptions after you edit the templates.
+Your laptop can't reach the class database, so export the two tables from your
+local MySQL and import them on the server:
 
-## 5. Start the site
-
+```bash
+mysqldump -u root -p georgia_outdoors areas cities > georgia_outdoors_data.sql
+ssh dokku@iscs2.gcsu.edu mysql:import <your-database-name> < georgia_outdoors_data.sql
 ```
-python server.py
-```
 
-Open **http://localhost:8000**. Set `PORT` in `.env` to use a different port. Only `index.html`, `css/`, `js/`, and the state outline are served, so `.env` and `raw_data/` are never exposed.
-
-### API
-
-| Endpoint | Returns |
-|---|---|
-| `GET /api/cities` | Cities for the dropdown |
-| `GET /api/areas?city=<id>&radius=<miles>&activities=hunting,fishing` | Matching areas with their centroid and summary fields (no boundary) |
-| `GET /api/areas/<id>` | The full record, including the boundary GeoJSON and description |
-| `GET /api/areas/geojson?bbox=minLng,minLat,maxLng,maxLat&activities=…` | Boundary polygons in the map view, found with `MBRIntersects` |
-
-Boundaries load only at zoom level 9 or closer (`MIN_POLYGON_ZOOM` in `js/map.js`) and are capped at 1,500 per request (`MAX_POLYGONS` in `server.py`).
+Load `database/schema.sql` on the server first if you haven't already.
 
 ## Editing a description by hand
 
@@ -115,44 +220,118 @@ SET description = 'Pinelog WMA covers rolling hills in Bartow and Cherokee count
 WHERE name = 'Pinelog WMA';
 ```
 
-(Inside SQL strings, write an apostrophe as two single quotes: `''`.)
+(Inside SQL strings, an apostrophe is written as two: `''`.) To go back to the
+generated text, set `description_source = 'template'` and run
+`python pipeline/describe.py`.
 
-To go back to the generated text:
+## A note on coordinates
 
-```sql
-UPDATE areas SET description_source = 'template' WHERE name = 'Pinelog WMA';
+MySQL stores SRID 4326 points **latitude first**; GeoJSON and Leaflet use
+**longitude first**. So this project never hand-writes WKT for spatial columns:
+data goes in with `ST_GeomFromGeoJSON` (or `'axis-order=long-lat'`) and comes
+out with `ST_AsGeoJSON`, `ST_Latitude`, and `ST_Longitude`.
+
+## Deploying
+
+Two remotes, two different jobs. You need **both**.
+
+| Remote | What it is for |
+|---|---|
+| `origin` | GitHub. Your code and its history. This is what gets graded |
+| `dokku` | The class server. This is what makes the site live |
+
+**Each partner has their own app**, from the same repository. Your app name
+starts with your netid, dots turned into dashes. So if you sign in to iscs1 as
+`ava.dente`, your app is `ava-dente-project`. Use *your* name below, not hers —
+the server refuses a name that is not yours.
+
+```bash
+# once per partner
+ssh dokku@iscs2.gcsu.edu apps:create ava-dente-project
+
+# the server prints your URL and your git remote; add it
+git remote add dokku dokku@iscs2.gcsu.edu:ava-dente-project
 ```
 
-Then run `python pipeline/describe.py`.
+Then, every time you want the live site to catch up with your edits:
 
-## A note on coordinates (axis order)
-
-MySQL follows the official definition of SRID 4326, which puts **latitude first**. GeoJSON and Leaflet put **longitude first**. This project never hand-builds WKT for SRID 4326 columns:
-
-- Data goes in with `ST_GeomFromGeoJSON(...)`, or with `ST_GeomFromText(..., 4326, 'axis-order=long-lat')` for the city seed data.
-- Data comes out with `ST_AsGeoJSON(...)`, `ST_Latitude()`, and `ST_Longitude()`.
-
-If you write your own spatial SQL, follow the same rules.
-
-## Project structure
-
+```bash
+git add .
+git commit -m "Add the routes"
+git push origin main    # your code, to GitHub
+git push dokku main     # your site, to the class server
 ```
-index.html, css/, js/          Frontend (js/app.js holds all API calls)
-server.py                      Flask static server + JSON API
-schema.sql                     Database, tables, city seed data
-.env.example                   Template for DB credentials
-pipeline/config.py             Paths, field names, rules: edit this first
-pipeline/download_dnr.py       ArcGIS REST downloader for the DNR layer
-pipeline/import.py             Step 1
-pipeline/dedupe.py             Step 2
-pipeline/classify.py           Step 3
-pipeline/describe.py           Step 4
-pipeline/build_db.py           Runs everything and loads MySQL
-pipeline/common.py, db.py      Shared helpers / DB connection
-data/georgia-boundary.geojson  State outline
-data/areas.json                Old placeholder data (no longer used)
+
+Pushing to `origin` does **not** update your live site, and pushing to `dokku`
+does not save your work to GitHub. Do both, every time.
+
+Visit `/healthz` on your live site to prove the app is actually up. You can own
+ten apps and run four at a time; `ssh dokku@iscs2.gcsu.edu ps:stop <app>` frees
+a running slot without destroying anything.
+
+## Using the database
+
+```python
+from database import get_connection
+
+conn = get_connection()
+try:
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM areas WHERE id = %s", (area_id,))
+    row = cursor.fetchone()
+finally:
+    conn.close()
 ```
+
+Always use `%s` placeholders and pass the values separately. Building a query
+by joining strings together is how SQL injection gets in, and it will cost you
+marks.
+
+| Variable | What it does | If you leave it unset |
+|---|---|---|
+| `DATABASE_URL` | Your database connection string | The app runs; pages needing a database explain that there is not one yet |
+| `FLASK_SECRET_KEY` | Signs session cookies | The app runs; anyone logged in is logged out on every restart |
+
+Locally these go in `.env`. On the class server:
+
+```bash
+ssh dokku@iscs2.gcsu.edu config:set your-app-name DATABASE_URL=mysql://user:password@host:3306/dbname
+```
+
+When you no longer need the kit's example, four things come out:
+`blueprints/examples.py`, `templates/examples.html`, the two `examples_bp`
+lines in `app.py`, and the Examples link in `templates/base.html` (plus the
+`examples` table in `database/schema.sql` and its rows in `seed_data.sql`).
+
+## If something goes wrong
+
+| What you see | What it means |
+|---|---|
+| `ModuleNotFoundError: No module named 'flask'` | The venv is not activated. Look for `(venv)` in your prompt |
+| `ModuleNotFoundError: No module named 'geopandas'` | Pipeline packages not installed: `pip install -r pipeline/requirements.txt` |
+| `Address already in use` | An older `python app.py` is still running. `Ctrl-C` it, or close that terminal |
+| `jinja2.exceptions.TemplateNotFound` | The filename in `render_template(...)` does not match the file in `templates/` |
+| The map shows "Couldn't load areas" | No database, or the tables aren't loaded. Check `/healthz`, then load `schema.sql` and `seed_data.sql` |
+| The map loads but has no areas | The pipeline hasn't been run against this database (or its data wasn't imported on the server) |
+| `Permission denied (publickey)` | Your SSH key is not registered yet. See Module 1 Lesson 4 |
+| `repository ... does not exist` | You skipped `apps:create`, or the app name has dots instead of dashes |
+| `Everything up-to-date` but the site is unchanged | You committed nothing. Run `git add .` and `git commit` first |
+| Deploy succeeds, site does not respond | `Procfile` misspelled — capital P, no file extension |
+| `Access denied` from MySQL | Wrong password, or it contains `@ / # +` and was not percent-encoded (`@` becomes `%40`) |
+| "No database yet" page | `DATABASE_URL` is not set on that app. `ssh dokku@iscs2.gcsu.edu config:keys your-app-name` |
+| Anything else | `ssh dokku@iscs2.gcsu.edu logs your-app-name` |
+
+## What not to change
+
+`Procfile`, `gunicorn.conf.py` and `runtime.txt` are tuned for the class
+server's memory limit and pin the Python version, so a build that works today
+still works in November. Changing them is how a deploy stops working for
+reasons that are hard to find.
+
+Never commit a `.env` file, and never put a password in a file that git tracks.
+`.gitignore` already blocks `.env` — leave that line in place.
 
 ## Disclaimer
 
-Boundaries and activities are approximate. Always check the managing agency's regulations before you go.
+Boundaries and activities are approximate. Always check the managing agency's
+regulations before you go.

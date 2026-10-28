@@ -1,0 +1,229 @@
+"""The map's data: a JSON API over the `areas` and `cities` tables.
+
+The map page itself is plain HTML (templates/index.html). After it loads, the
+JavaScript in static/js/app.js calls these routes and draws what comes back:
+
+    GET /api/cities                    every city, for the dropdown
+    GET /api/areas?city=&radius=&activities=hunting,fishing
+                                       areas matching the filters (no boundaries)
+    GET /api/areas/<id>                one area, with its boundary and description
+    GET /api/areas/geojson?bbox=minLng,minLat,maxLng,maxLat&activities=
+                                       boundary polygons inside the visible map
+
+Same shape as blueprints/examples.py: a new connection per request, closed in
+a finally block, %s placeholders, and every query written out in full.
+
+About coordinates: MySQL stores SRID 4326 as latitude-then-longitude, while
+GeoJSON is longitude-then-latitude. So locations come out through
+ST_Latitude/ST_Longitude and ST_AsGeoJSON, and the bbox goes in through
+ST_GeomFromGeoJSON, never as hand-written WKT.
+"""
+
+import json
+import math
+from decimal import Decimal
+
+from flask import Blueprint, abort, jsonify, request
+
+from database import get_connection
+
+areas_bp = Blueprint("areas", __name__)
+
+ACTIVITIES = ("hunting", "fishing", "hiking")
+DEFAULT_RADIUS_MILES = 25
+MAX_RADIUS_MILES = 300
+METERS_PER_MILE = 1609.344
+MAX_POLYGONS = 1500      # per /api/areas/geojson request; raise it if the map looks incomplete
+GEOJSON_DECIMALS = 6     # ~0.1 m precision, plenty for a web map
+
+
+# --- Checking the query string ---------------------------------------------
+# Bad input gets a 400 with a JSON message, never a database error.
+@areas_bp.errorhandler(400)
+def bad_request(error):
+    return jsonify(error=error.description), 400
+
+
+def read_activities():
+    """No `activities` parameter means all of them; an empty one means none."""
+    raw = request.args.get("activities")
+    if raw is None:
+        return list(ACTIVITIES)
+    wanted = {value.strip().lower() for value in raw.split(",") if value.strip()}
+    unknown = sorted(wanted - set(ACTIVITIES))
+    if unknown:
+        abort(400, description=f"Unknown activities: {', '.join(unknown)}. Allowed: {', '.join(ACTIVITIES)}.")
+    return [a for a in ACTIVITIES if a in wanted]
+
+
+def read_number(name, low, high, convert=float):
+    raw = request.args.get(name)
+    if raw in (None, ""):
+        return None
+    try:
+        value = convert(raw)
+    except ValueError:
+        abort(400, description=f"'{name}' must be a number.")
+    if not math.isfinite(value) or not low <= value <= high:
+        abort(400, description=f"'{name}' must be between {low} and {high}.")
+    return value
+
+
+def read_bbox():
+    parts = request.args.get("bbox", "").split(",")
+    if len(parts) != 4:
+        abort(400, description="bbox must be minLng,minLat,maxLng,maxLat.")
+    try:
+        min_lng, min_lat, max_lng, max_lat = (float(p) for p in parts)
+    except ValueError:
+        abort(400, description="bbox values must be numbers.")
+    if not (-180 <= min_lng < max_lng <= 180 and -90 <= min_lat < max_lat <= 90):
+        abort(400, description="bbox is out of range, or a min is not below its max.")
+    return min_lng, min_lat, max_lng, max_lat
+
+
+def clean_row(row):
+    """Make one database row safe to send as JSON.
+
+    JSON columns (and ST_AsGeoJSON) come back from the driver as text, so they
+    are parsed here; DECIMAL acreage becomes a plain number.
+    """
+    out = {}
+    for key, value in row.items():
+        if isinstance(value, (bytes, bytearray)):
+            value = value.decode("utf-8")
+        if key in ("activities", "activity_rules", "sources", "boundary", "geojson") and isinstance(value, str):
+            value = json.loads(value)
+        elif isinstance(value, Decimal):
+            value = float(value)
+        elif hasattr(value, "isoformat"):
+            value = value.isoformat()
+        out[key] = value
+    return out
+
+
+# --- Routes -----------------------------------------------------------------
+@areas_bp.route("/api/cities")
+def list_cities():
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, name, county, "
+            "ST_Latitude(location) AS lat, ST_Longitude(location) AS lng "
+            "FROM cities ORDER BY name"
+        )
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
+    return jsonify(cities=[clean_row(r) for r in rows])
+
+
+@areas_bp.route("/api/areas")
+def list_areas():
+    activities = read_activities()
+    city_id = read_number("city", 1, 2**31 - 1, int)
+    radius = read_number("radius", 1, MAX_RADIUS_MILES) or DEFAULT_RADIUS_MILES
+    if not activities:
+        return jsonify(areas=[], count=0)
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        if city_id is None:
+            # Statewide: every area offering at least one of the chosen activities.
+            cursor.execute(
+                "SELECT id, name, land_type, agency, county, acres, activities, url, "
+                "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
+                "NULL AS distance_mi "
+                "FROM areas "
+                "WHERE JSON_OVERLAPS(activities, CAST(%s AS JSON)) "
+                "ORDER BY name",
+                (json.dumps(activities),),
+            )
+        else:
+            cursor.execute("SELECT id FROM cities WHERE id = %s", (city_id,))
+            if cursor.fetchone() is None:
+                abort(404)
+            # Near a city: ST_Distance_Sphere measures in meters along the
+            # Earth's surface, from each area's center to the city.
+            cursor.execute(
+                "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, a.activities, a.url, "
+                "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
+                "ST_Distance_Sphere(a.centroid, c.location) / %s AS distance_mi "
+                "FROM areas a JOIN cities c ON c.id = %s "
+                "WHERE JSON_OVERLAPS(a.activities, CAST(%s AS JSON)) "
+                "AND ST_Distance_Sphere(a.centroid, c.location) <= %s "
+                "ORDER BY distance_mi",
+                (METERS_PER_MILE, city_id, json.dumps(activities), radius * METERS_PER_MILE),
+            )
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
+    areas = [clean_row(r) for r in rows]
+    return jsonify(areas=areas, count=len(areas))
+
+
+@areas_bp.route("/api/areas/geojson")
+def areas_geojson():
+    min_lng, min_lat, max_lng, max_lat = read_bbox()
+    activities = read_activities()
+    if not activities:
+        return jsonify(type="FeatureCollection", features=[], truncated=False)
+
+    # The visible map rectangle, written as GeoJSON (longitude first).
+    bbox = {"type": "Polygon", "coordinates": [[
+        [min_lng, min_lat], [max_lng, min_lat], [max_lng, max_lat], [min_lng, max_lat], [min_lng, min_lat],
+    ]]}
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        # MBRIntersects can use the SPATIAL INDEX on boundary, so only areas
+        # near the visible map are read. Largest first, so small ones draw on top.
+        cursor.execute(
+            "SELECT id, name, land_type, activities, ST_AsGeoJSON(boundary, %s) AS geojson "
+            "FROM areas "
+            "WHERE MBRIntersects(boundary, ST_GeomFromGeoJSON(%s, 1, 4326)) "
+            "AND JSON_OVERLAPS(activities, CAST(%s AS JSON)) "
+            "ORDER BY acres DESC "
+            "LIMIT %s",
+            (GEOJSON_DECIMALS, json.dumps(bbox), json.dumps(activities), MAX_POLYGONS + 1),
+        )
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
+
+    features = []
+    for row in rows[:MAX_POLYGONS]:
+        row = clean_row(row)
+        features.append({
+            "type": "Feature",
+            "id": row["id"],
+            "geometry": row["geojson"],
+            "properties": {"id": row["id"], "name": row["name"], "land_type": row["land_type"],
+                           "activities": row["activities"]},
+        })
+    return jsonify(type="FeatureCollection", features=features, truncated=len(rows) > MAX_POLYGONS)
+
+
+@areas_bp.route("/api/areas/<int:area_id>")
+def area_detail(area_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, source_key, name, land_type, agency, county, acres, "
+            "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
+            "ST_AsGeoJSON(boundary, %s) AS boundary, "
+            "activities, activity_confidence, activity_rules, "
+            "description, description_source, url, phone, sources, last_updated "
+            "FROM areas WHERE id = %s",
+            (GEOJSON_DECIMALS, area_id),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        abort(404)
+    return jsonify(clean_row(row))

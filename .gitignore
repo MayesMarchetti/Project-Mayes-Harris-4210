@@ -1,6 +1,13 @@
 .env
-raw_data/
 __pycache__/
-*.pyc
-.venv/
+*.py[cod]
 venv/
+.venv/
+env/
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# Downloaded source data for the pipeline (large; see README)
+raw_data/
