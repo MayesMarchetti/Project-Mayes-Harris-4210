@@ -1,0 +1,16 @@
+# Data pipeline
+geopandas>=0.14
+shapely>=2.0
+pyproj>=3.6
+pyogrio>=0.7          # fast file reader; handles shapefiles, GeoJSON, and .gdb geodatabases
+pandas>=2.0
+requests>=2.31        # download_dnr.py
+
+# Database
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+cryptography>=41      # required by PyMySQL for MySQL 8's default password auth
+python-dotenv>=1.0
+
+# Web server
+Flask>=3.0

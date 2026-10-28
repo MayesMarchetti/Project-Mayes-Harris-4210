@@ -1,0 +1,369 @@
+/* ==========================================================================
+   Georgia Outdoors — styles
+   Earthy palette: forest greens, moss, tans, and bark browns.
+   ========================================================================== */
+
+:root {
+  --forest: #2f4f3a;
+  --forest-dark: #223a2b;
+  --moss: #5b7b4a;
+  --sand: #f6f2e8;
+  --tan: #e9e1cf;
+  --tan-dark: #d6cbb2;
+  --bark: #4a3b2a;
+  --ink: #23271f;
+  --muted: #6b6a5c;
+  --white: #fffdf8;
+
+  /* Activity colors — keep in sync with ACTIVITY_STYLES in js/map.js */
+  --hiking: #2e7d32;
+  --fishing: #1565c0;
+  --hunting: #d35400;
+
+  --sidebar-width: 320px;
+  --header-height: 64px;
+  --radius: 10px;
+  --shadow: 0 2px 10px rgba(35, 39, 31, 0.15);
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--sand);
+}
+
+button { font: inherit; cursor: pointer; }
+
+/* ---------- Header ---------- */
+.site-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  background: linear-gradient(90deg, var(--forest-dark), var(--forest) 60%, var(--moss));
+  color: var(--white);
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1100;
+}
+.brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.3px; }
+.tagline { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.85; }
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: transparent;
+}
+.menu-toggle span { display: block; height: 2px; background: var(--white); border-radius: 2px; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: flex;
+  height: calc(100% - var(--header-height));
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--tan);
+  border-right: 1px solid var(--tan-dark);
+}
+
+.map-wrap { flex: 1; position: relative; }
+#map { position: absolute; inset: 0; background: #dfe6d8; }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(35, 39, 31, 0.08);
+}
+.panel-title {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bark);
+}
+.hint { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- City combobox ---------- */
+.combobox { position: relative; }
+.combobox input {
+  width: 100%;
+  padding: 10px 34px 10px 12px;
+  border: 1px solid var(--tan-dark);
+  border-radius: 8px;
+  background: var(--sand);
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.combobox input:focus { outline: 2px solid var(--moss); outline-offset: 1px; background: var(--white); }
+.combobox-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+  padding: 4px 6px;
+}
+.combobox-options {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--tan-dark);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.combobox-options li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.combobox-options li[aria-selected="true"],
+.combobox-options li:hover { background: var(--tan); }
+.combobox-options .no-match { color: var(--muted); cursor: default; background: none !important; }
+
+/* ---------- Radius segmented control ---------- */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--tan-dark);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmented button {
+  padding: 8px 0;
+  border: none;
+  border-right: 1px solid var(--tan-dark);
+  background: var(--sand);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.segmented button:last-child { border-right: none; }
+.segmented button[aria-checked="true"] { background: var(--forest); color: var(--white); font-weight: 600; }
+.segmented.is-disabled button { opacity: 0.55; }
+
+/* ---------- Activity toggles ---------- */
+.activity-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.activity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--act-color);
+  background: var(--white);
+  color: var(--act-color);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: background 0.15s, color 0.15s;
+}
+.activity-toggle[aria-pressed="true"] { background: var(--act-color); color: var(--white); }
+.activity-toggle .icon { font-size: 1rem; }
+
+/* ---------- Results ---------- */
+.panel-results { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
+.results-header { display: flex; justify-content: space-between; align-items: baseline; }
+.results-count { font-size: 0.8rem; color: var(--muted); }
+.results-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.result-item {
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.result-item + .result-item { margin-top: 4px; }
+.result-item:hover, .result-item:focus { background: var(--sand); border-color: var(--tan-dark); outline: none; }
+.result-name { font-weight: 600; color: var(--forest-dark); }
+.result-meta { margin-top: 2px; font-size: 0.8rem; color: var(--muted); }
+.result-chips { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--white);
+  background: var(--chip-color);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted);
+}
+.empty-state .empty-icon { font-size: 2rem; }
+.empty-state strong { display: block; margin: 6px 0 4px; color: var(--bark); }
+.empty-state p { margin: 0; font-size: 0.85rem; }
+
+.btn-reset {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bark);
+  background: transparent;
+  color: var(--bark);
+  font-weight: 600;
+}
+.btn-reset:hover { background: var(--bark); color: var(--white); }
+
+/* ---------- Map markers ---------- */
+.area-marker { background: none; border: none; }
+.area-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--pin-bg);
+  border: 2px solid var(--white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.area-pin span { transform: rotate(45deg); font-size: 14px; }
+
+.city-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bark);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 2px var(--bark);
+}
+
+/* ---------- Popups ---------- */
+.leaflet-popup-content-wrapper { border-radius: var(--radius); }
+.leaflet-popup-content { margin: 12px 14px; font-family: var(--font); }
+.popup h3 { margin: 0 0 6px; font-size: 1rem; color: var(--forest-dark); }
+.popup dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: 0.82rem; }
+.popup dt { color: var(--muted); }
+.popup dd { margin: 0; }
+.popup p { margin: 6px 0; font-size: 0.82rem; }
+.popup a { color: var(--forest); font-weight: 600; }
+
+/* ---------- Legend ---------- */
+.legend {
+  background: var(--white);
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.legend strong { display: block; margin-bottom: 2px; color: var(--bark); }
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Area detail (sidebar panel + popup) ---------- */
+.detail-header { display: flex; justify-content: space-between; align-items: baseline; }
+.detail-close {
+  border: none;
+  background: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.area-detail h3 { margin: 0 0 6px; font-size: 1rem; color: var(--forest-dark); }
+.area-detail .area-desc { margin: 8px 0; font-size: 0.85rem; line-height: 1.45; }
+.area-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: 0.82rem; }
+.area-detail dt { color: var(--muted); }
+.area-detail dd { margin: 0; }
+.area-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.area-links a {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--forest);
+  color: var(--white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.area-links a:hover { background: var(--forest-dark); }
+.popup .area-links a { color: var(--white); }
+
+.disclaimer { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+.zoom-hint {
+  background: rgba(255, 253, 248, 0.92);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--bark);
+  box-shadow: var(--shadow);
+}
+
+/* Marker clusters in the site palette (overrides MarkerCluster.Default.css) */
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background-color: rgba(91, 123, 74, 0.35); }
+.marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+  background-color: var(--forest);
+  color: var(--white);
+  font-weight: 700;
+}
+
+/* ---------- Mobile: slide-out drawer ---------- */
+@media (max-width: 768px) {
+  .menu-toggle { display: flex; }
+  .tagline { display: none; }
+
+  .sidebar {
+    position: fixed;
+    top: var(--header-height);
+    bottom: 0;
+    left: 0;
+    width: min(var(--sidebar-width), 88vw);
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow);
+  }
+  .sidebar.is-open { transform: translateX(0); }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    background: rgba(35, 39, 31, 0.4);
+    z-index: 1040;
+  }
+}
