@@ -171,7 +171,7 @@ raw_data/
 | File | Where to get it |
 |---|---|
 | **PAD-US** | https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-download. Download the Georgia state file. The "Fee" layer is used, keeping only Open or Restricted Access land |
-| **GA DNR lands** | Paste the GADNRLands2015 layer URL into `DNR_REST_URL` in `pipeline/config.py`, then run `python pipeline/download_dnr.py` |
+| **GA DNR lands** | The GADNRLands2015 layer URL is already in `DNR_REST_URL` in `pipeline/config.py`. Run `python pipeline/download_dnr.py` |
 | **Counties** | https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html. Download "Counties" (500k) |
 | **WMA CSV** (optional) | A CSV with columns `name, acres, phone, map_url`, matched to areas by name |
 | **Water** (optional) | https://www.usgs.gov/national-hydrography/access-national-hydrography-products. The Georgia state geodatabase enables the "touches a lake or river" fishing rule |
