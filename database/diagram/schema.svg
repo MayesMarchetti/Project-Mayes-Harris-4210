@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="800" viewBox="0 0 1500 800" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>
+.title{font-size:20px;font-weight:bold;fill:#222} .leg{font-size:12px;fill:#444}
+.h{font-size:14px;font-weight:bold;fill:#fff} .o{font-size:10px;fill:#e8f0e8}
+.k{font-size:10px;font-weight:bold;fill:#b5651d} .c{font-size:12px;fill:#222} .t{font-size:10.5px;fill:#666}
+.card{font-size:12px;font-weight:bold;fill:#000} .rule{font-size:10.5px;fill:#555;font-style:italic}
+</style>
+<rect width="100%" height="100%" fill="#fff"/>
+
+<text x="40" y="36" class="title">Georgia Outdoors — database schema (MySQL 8)</text>
+<text x="40" y="56" class="leg">PK primary key · FK foreign key · UQ unique · N many · 1 one · 0..1 optional · word on a line = its ON DELETE rule · green = Mayes's tables, blue = Harris's tables · * marked for removal (replaced by area_activities)</text>
+
+<rect x="40" y="70" width="300" height="110" rx="4" fill="#fff" stroke="#2e6b3a" stroke-width="2"/>
+<rect x="40" y="70" width="300" height="30" rx="4" fill="#2e6b3a"/>
+<text x="50" y="90" class="h">cities</text>
+<text x="332" y="90" class="o" text-anchor="end">Mayes</text>
+<text x="48" y="114" class="k">PK</text>
+<text x="102" y="114" class="c" font-weight="bold">id</text>
+<text x="332" y="114" class="t" text-anchor="end">INT</text>
+<rect x="41" y="120" width="298" height="20" fill="#f3f5f2"/>
+<text x="48" y="134" class="k">UQ</text>
+<text x="102" y="134" class="c">name</text>
+<text x="332" y="134" class="t" text-anchor="end">VARCHAR(100)</text>
+<text x="48" y="154" class="k"></text>
+<text x="102" y="154" class="c">county</text>
+<text x="332" y="154" class="t" text-anchor="end">VARCHAR(100)</text>
+<rect x="41" y="160" width="298" height="20" fill="#f3f5f2"/>
+<text x="48" y="174" class="k"></text>
+<text x="102" y="174" class="c">location</text>
+<text x="332" y="174" class="t" text-anchor="end">POINT SRID 4326</text>
+<rect x="400" y="70" width="300" height="130" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="400" y="70" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="410" y="90" class="h">users</text>
+<text x="692" y="90" class="o" text-anchor="end">Harris</text>
+<text x="408" y="114" class="k">PK</text>
+<text x="462" y="114" class="c" font-weight="bold">id</text>
+<text x="692" y="114" class="t" text-anchor="end">INT</text>
+<rect x="401" y="120" width="298" height="20" fill="#f3f5f2"/>
+<text x="408" y="134" class="k">UQ</text>
+<text x="462" y="134" class="c">email</text>
+<text x="692" y="134" class="t" text-anchor="end">VARCHAR(255)</text>
+<text x="408" y="154" class="k"></text>
+<text x="462" y="154" class="c">password_hash</text>
+<text x="692" y="154" class="t" text-anchor="end">VARCHAR(255)</text>
+<rect x="401" y="160" width="298" height="20" fill="#f3f5f2"/>
+<text x="408" y="174" class="k">FK</text>
+<text x="462" y="174" class="c">home_city_id</text>
+<text x="692" y="174" class="t" text-anchor="end">INT NULL</text>
+<text x="408" y="194" class="k"></text>
+<text x="462" y="194" class="c">created_at</text>
+<text x="692" y="194" class="t" text-anchor="end">TIMESTAMP</text>
+<rect x="760" y="70" width="300" height="110" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="760" y="70" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="770" y="90" class="h">saved_areas</text>
+<text x="1052" y="90" class="o" text-anchor="end">Harris · junction</text>
+<text x="768" y="114" class="k">PK FK</text>
+<text x="822" y="114" class="c" font-weight="bold">user_id</text>
+<text x="1052" y="114" class="t" text-anchor="end">INT</text>
+<rect x="761" y="120" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="134" class="k">PK FK</text>
+<text x="822" y="134" class="c" font-weight="bold">area_id</text>
+<text x="1052" y="134" class="t" text-anchor="end">INT</text>
+<text x="768" y="154" class="k"></text>
+<text x="822" y="154" class="c">note</text>
+<text x="1052" y="154" class="t" text-anchor="end">VARCHAR(500) DEFAULT &#x27;&#x27;</text>
+<rect x="761" y="160" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="174" class="k"></text>
+<text x="822" y="174" class="c">saved_at</text>
+<text x="1052" y="174" class="t" text-anchor="end">TIMESTAMP</text>
+<rect x="40" y="470" width="300" height="90" rx="4" fill="#fff" stroke="#2e6b3a" stroke-width="2"/>
+<rect x="40" y="470" width="300" height="30" rx="4" fill="#2e6b3a"/>
+<text x="50" y="490" class="h">activities</text>
+<text x="332" y="490" class="o" text-anchor="end">Mayes</text>
+<text x="48" y="514" class="k">PK</text>
+<text x="102" y="514" class="c" font-weight="bold">id</text>
+<text x="332" y="514" class="t" text-anchor="end">TINYINT</text>
+<rect x="41" y="520" width="298" height="20" fill="#f3f5f2"/>
+<text x="48" y="534" class="k">UQ</text>
+<text x="102" y="534" class="c">slug</text>
+<text x="332" y="534" class="t" text-anchor="end">VARCHAR(20)</text>
+<text x="48" y="554" class="k"></text>
+<text x="102" y="554" class="c">name</text>
+<text x="332" y="554" class="t" text-anchor="end">VARCHAR(50)</text>
+<rect x="400" y="470" width="300" height="110" rx="4" fill="#fff" stroke="#2e6b3a" stroke-width="2"/>
+<rect x="400" y="470" width="300" height="30" rx="4" fill="#2e6b3a"/>
+<text x="410" y="490" class="h">area_activities</text>
+<text x="692" y="490" class="o" text-anchor="end">Mayes · junction</text>
+<text x="408" y="514" class="k">PK FK</text>
+<text x="462" y="514" class="c" font-weight="bold">area_id</text>
+<text x="692" y="514" class="t" text-anchor="end">INT</text>
+<rect x="401" y="520" width="298" height="20" fill="#f3f5f2"/>
+<text x="408" y="534" class="k">PK FK</text>
+<text x="462" y="534" class="c" font-weight="bold">activity_id</text>
+<text x="692" y="534" class="t" text-anchor="end">TINYINT</text>
+<text x="408" y="554" class="k"></text>
+<text x="462" y="554" class="c">rule</text>
+<text x="692" y="554" class="t" text-anchor="end">VARCHAR(100)</text>
+<rect x="401" y="560" width="298" height="20" fill="#f3f5f2"/>
+<text x="408" y="574" class="k"></text>
+<text x="462" y="574" class="c">confidence</text>
+<text x="692" y="574" class="t" text-anchor="end">ENUM</text>
+<rect x="760" y="330" width="300" height="350" rx="4" fill="#fff" stroke="#2e6b3a" stroke-width="2"/>
+<rect x="760" y="330" width="300" height="30" rx="4" fill="#2e6b3a"/>
+<text x="770" y="350" class="h">areas</text>
+<text x="1052" y="350" class="o" text-anchor="end">Mayes</text>
+<text x="768" y="374" class="k">PK</text>
+<text x="822" y="374" class="c" font-weight="bold">id</text>
+<text x="1052" y="374" class="t" text-anchor="end">INT</text>
+<rect x="761" y="380" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="394" class="k">UQ</text>
+<text x="822" y="394" class="c">source_key</text>
+<text x="1052" y="394" class="t" text-anchor="end">VARCHAR(255)</text>
+<text x="768" y="414" class="k"></text>
+<text x="822" y="414" class="c">name</text>
+<text x="1052" y="414" class="t" text-anchor="end">VARCHAR(255)</text>
+<rect x="761" y="420" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="434" class="k"></text>
+<text x="822" y="434" class="c">land_type</text>
+<text x="1052" y="434" class="t" text-anchor="end">VARCHAR(100)</text>
+<text x="768" y="454" class="k"></text>
+<text x="822" y="454" class="c">agency</text>
+<text x="1052" y="454" class="t" text-anchor="end">VARCHAR(255)</text>
+<rect x="761" y="460" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="474" class="k"></text>
+<text x="822" y="474" class="c">county</text>
+<text x="1052" y="474" class="t" text-anchor="end">VARCHAR(255)</text>
+<text x="768" y="494" class="k"></text>
+<text x="822" y="494" class="c">acres</text>
+<text x="1052" y="494" class="t" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="761" y="500" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="514" class="k"></text>
+<text x="822" y="514" class="c">centroid</text>
+<text x="1052" y="514" class="t" text-anchor="end">POINT SRID 4326</text>
+<text x="768" y="534" class="k"></text>
+<text x="822" y="534" class="c">boundary</text>
+<text x="1052" y="534" class="t" text-anchor="end">MULTIPOLYGON SRID 4326</text>
+<rect x="761" y="540" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="554" class="k"></text>
+<text x="822" y="554" class="c">description</text>
+<text x="1052" y="554" class="t" text-anchor="end">TEXT</text>
+<text x="768" y="574" class="k"></text>
+<text x="822" y="574" class="c">description_source</text>
+<text x="1052" y="574" class="t" text-anchor="end">ENUM</text>
+<rect x="761" y="580" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="594" class="k"></text>
+<text x="822" y="594" class="c">url</text>
+<text x="1052" y="594" class="t" text-anchor="end">VARCHAR(500)</text>
+<text x="768" y="614" class="k"></text>
+<text x="822" y="614" class="c">phone</text>
+<text x="1052" y="614" class="t" text-anchor="end">VARCHAR(50)</text>
+<rect x="761" y="620" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="634" class="k"></text>
+<text x="822" y="634" class="c">sources</text>
+<text x="1052" y="634" class="t" text-anchor="end">JSON</text>
+<text x="768" y="654" class="k"></text>
+<text x="822" y="654" class="c">activities *</text>
+<text x="1052" y="654" class="t" text-anchor="end">JSON (to be dropped)</text>
+<rect x="761" y="660" width="298" height="20" fill="#f3f5f2"/>
+<text x="768" y="674" class="k"></text>
+<text x="822" y="674" class="c">last_updated</text>
+<text x="1052" y="674" class="t" text-anchor="end">TIMESTAMP</text>
+<rect x="1130" y="70" width="300" height="170" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="1130" y="70" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="1140" y="90" class="h">weather_forecasts</text>
+<text x="1422" y="90" class="o" text-anchor="end">Harris · weather.gov cache</text>
+<text x="1138" y="114" class="k">PK FK</text>
+<text x="1192" y="114" class="c" font-weight="bold">area_id</text>
+<text x="1422" y="114" class="t" text-anchor="end">INT</text>
+<rect x="1131" y="120" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="134" class="k"></text>
+<text x="1192" y="134" class="c">grid_id</text>
+<text x="1422" y="134" class="t" text-anchor="end">VARCHAR(10)</text>
+<text x="1138" y="154" class="k"></text>
+<text x="1192" y="154" class="c">grid_x</text>
+<text x="1422" y="154" class="t" text-anchor="end">SMALLINT</text>
+<rect x="1131" y="160" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="174" class="k"></text>
+<text x="1192" y="174" class="c">grid_y</text>
+<text x="1422" y="174" class="t" text-anchor="end">SMALLINT</text>
+<text x="1138" y="194" class="k"></text>
+<text x="1192" y="194" class="c">periods</text>
+<text x="1422" y="194" class="t" text-anchor="end">JSON</text>
+<rect x="1131" y="200" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="214" class="k"></text>
+<text x="1192" y="214" class="c">nws_updated_at</text>
+<text x="1422" y="214" class="t" text-anchor="end">DATETIME</text>
+<text x="1138" y="234" class="k"></text>
+<text x="1192" y="234" class="c">fetched_at</text>
+<text x="1422" y="234" class="t" text-anchor="end">TIMESTAMP</text>
+<rect x="1130" y="380" width="300" height="130" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="1130" y="380" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="1140" y="400" class="h">river_gauges</text>
+<text x="1422" y="400" class="o" text-anchor="end">Harris · USGS cache</text>
+<text x="1138" y="424" class="k">PK</text>
+<text x="1192" y="424" class="c" font-weight="bold">id</text>
+<text x="1422" y="424" class="t" text-anchor="end">INT</text>
+<rect x="1131" y="430" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="444" class="k">UQ</text>
+<text x="1192" y="444" class="c">usgs_id</text>
+<text x="1422" y="444" class="t" text-anchor="end">VARCHAR(30)</text>
+<text x="1138" y="464" class="k"></text>
+<text x="1192" y="464" class="c">name</text>
+<text x="1422" y="464" class="t" text-anchor="end">VARCHAR(255)</text>
+<rect x="1131" y="470" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="484" class="k"></text>
+<text x="1192" y="484" class="c">location</text>
+<text x="1422" y="484" class="t" text-anchor="end">POINT SRID 4326</text>
+<text x="1138" y="504" class="k"></text>
+<text x="1192" y="504" class="c">fetched_at</text>
+<text x="1422" y="504" class="t" text-anchor="end">TIMESTAMP</text>
+<rect x="1130" y="600" width="300" height="150" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="1130" y="600" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="1140" y="620" class="h">river_readings</text>
+<text x="1422" y="620" class="o" text-anchor="end">Harris · USGS cache</text>
+<text x="1138" y="644" class="k">PK</text>
+<text x="1192" y="644" class="c" font-weight="bold">id</text>
+<text x="1422" y="644" class="t" text-anchor="end">BIGINT</text>
+<rect x="1131" y="650" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="664" class="k">FK</text>
+<text x="1192" y="664" class="c">gauge_id</text>
+<text x="1422" y="664" class="t" text-anchor="end">INT</text>
+<text x="1138" y="684" class="k"></text>
+<text x="1192" y="684" class="c">reading_time</text>
+<text x="1422" y="684" class="t" text-anchor="end">DATETIME</text>
+<rect x="1131" y="690" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="704" class="k"></text>
+<text x="1192" y="704" class="c">flow_cfs</text>
+<text x="1422" y="704" class="t" text-anchor="end">DECIMAL(12,2)</text>
+<text x="1138" y="724" class="k"></text>
+<text x="1192" y="724" class="c">gage_ft</text>
+<text x="1422" y="724" class="t" text-anchor="end">DECIMAL(7,2)</text>
+<rect x="1131" y="730" width="298" height="20" fill="#f3f5f2"/>
+<text x="1138" y="744" class="k"></text>
+<text x="1192" y="744" class="c">fetched_at</text>
+<text x="1422" y="744" class="t" text-anchor="end">TIMESTAMP</text>
+<path d="M400,170.0 H370.0 V110.0 H340" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="392" y="165.0" class="card" text-anchor="end">N</text>
+<text x="348" y="105.0" class="card" text-anchor="start">0..1</text>
+<text x="375.0" y="140.0" class="rule">SET NULL</text>
+<path d="M760,110.0 H730.0 V110.0 H700" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="752" y="105.0" class="card" text-anchor="end">N</text>
+<text x="708" y="105.0" class="card" text-anchor="start">1</text>
+<text x="730.0" y="126.0" class="rule" text-anchor="middle">CASCADE</text>
+<path d="M1060,130.0 H1075 V370.0 H1060" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="1068" y="125.0" class="card" text-anchor="start">N</text>
+<text x="1068" y="365.0" class="card" text-anchor="start">1</text>
+<text x="1080" y="250.0" class="rule">CASCADE</text>
+<path d="M700,510.0 H730.0 V370.0 H760" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="708" y="505.0" class="card" text-anchor="start">N</text>
+<text x="752" y="365.0" class="card" text-anchor="end">1</text>
+<text x="735.0" y="440.0" class="rule">CASCADE</text>
+<path d="M400,530.0 H370.0 V510.0 H340" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="392" y="525.0" class="card" text-anchor="end">N</text>
+<text x="348" y="505.0" class="card" text-anchor="start">1</text>
+<text x="370.0" y="546.0" class="rule" text-anchor="middle">RESTRICT</text>
+<path d="M1130,110.0 H1100 V370.0 H1060" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="1122" y="105.0" class="card" text-anchor="end">0..1</text>
+<text x="1068" y="365.0" class="card" text-anchor="start">1</text>
+<text x="1105" y="310.0" class="rule">CASCADE</text>
+<path d="M1430,660.0 H1445 V420.0 H1430" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="1438" y="655.0" class="card" text-anchor="start">N</text>
+<text x="1438" y="415.0" class="card" text-anchor="start">1</text>
+<text x="1450" y="540.0" class="rule">CASCADE</text>
+<path d="M1130,480.0 H1085 V510.0 H1060" fill="none" stroke="#a0522d" stroke-width="1.6" stroke-dasharray="3 4"/>
+<text x="1130" y="532" class="rule" style="fill:#a0522d">dotted line: the nearest gauge to areas.centroid,</text>
+<text x="1130" y="546" class="rule" style="fill:#a0522d">within 15 mi, by ST_Distance_Sphere (no FK)</text>
+</svg>

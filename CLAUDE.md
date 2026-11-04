@@ -24,18 +24,67 @@ it still says _TODO_, ask what the project is rather than guessing, and point
 them at `prd.md`. When `prd.md` and this section disagree, ask which one is
 right — do not silently pick one.
 
-- **The problem, and who has it:** _TODO: from PRD sections 1 and 2._
-- **Partners and what each owns:** _TODO: from PRD section 7 — name, GitHub
-  user, and the blueprints, templates, tables and integrations that are theirs._
-- **Core features:** _TODO: the PRD's Core table, one line each._
-- **Tables:** _TODO: each table and what it relates to. Detail is in
-  `database/schema.md`._
-- **External APIs:** _TODO: each API and the environment variable holding its
-  key — never the key itself._
-- **Rules for this project:** _TODO: at least three conventions specific to
-  this app, e.g. "every page that changes data requires login"._
-- **Do not:** _TODO: at least two things Claude must not do here, e.g. "do not
-  add a new table without asking"._
+**Georgia Outdoors** — a map of Georgia's public hunting, fishing and hiking
+land, with each area's forecast and nearest river gauge on one page.
+
+- **The problem, and who has it:** The partners themselves (Mayes Marchetti and
+  Harris Whiddon) plan weekend hunting, fishing and hiking trips on public land
+  near Milledgeville. Deciding where to go takes four or five sites — DNR WMA
+  pages and PDFs, Google Maps, a weather app for the nearest town, the USGS
+  Water Dashboard — and none of them knows about the others. Success test: on a
+  phone, pick a fishing area within 25 miles of Milledgeville and see its
+  weekend forecast and nearest river flow in under two minutes, without opening
+  another site.
+- **Partners and what each owns:**
+  - **Mayes Marchetti** (@MayesMarchetti): `blueprints/areas.py` (map API
+    routes and the `/areas/<id>` page), `templates/index.html`,
+    `templates/area.html`, `static/js/`, `pipeline/`; tables `areas`, `cities`,
+    `activities`, `area_activities`. Core C1–C3.
+  - **Harris Whiddon** (@whiddonharris-svg): `blueprints/auth.py`,
+    `blueprints/saved.py`, `blueprints/conditions.py`, `templates/auth/`,
+    `templates/my_areas.html`, `templates/_conditions.html`; tables `users`,
+    `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`; the
+    weather.gov and USGS integrations. Core C4–C7.
+  - **Shared** (reviewed PR only): `app.py`, `templates/base.html`,
+    `database/schema.sql`, `database/schema.md`, `prd.md`, this file,
+    `README.md`.
+- **Core features:**
+  - C1 Statewide public-lands data on the live site, tagged through `area_activities` (Mayes)
+  - C2 Search by city, radius and activity on the map (Mayes)
+  - C3 Area page at `/areas/<id>` (Mayes)
+  - C4 Accounts: register, log in, log out (Harris)
+  - C5 Forecast panel on the area page, from weather.gov (Harris)
+  - C6 River panel and 7-day flow chart on the area page, from USGS (Harris)
+  - C7 Saved areas with notes at `/my-areas` (Harris)
+- **Tables** (detail and ON DELETE reasons in `database/schema.md`):
+  - `areas` — one public area, with `boundary` and `centroid` (SRID 4326). Filled by `pipeline/`, matched on `source_key`
+  - `cities` — search starting points; `users.home_city_id` → here (SET NULL)
+  - `activities` — hunting, fishing, hiking (seeded in `seed_data.sql`)
+  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). Replaces the `areas.activities` JSON column, which the map still reads until C1 is done
+  - `users` — email (UNIQUE), `password_hash`, `home_city_id`
+  - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
+  - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)
+  - `river_gauges` — USGS gauge cache with a spatial `location`; **no FK to areas** — the nearest gauge is found with `ST_Distance_Sphere`
+  - `river_readings` — USGS hourly readings, UNIQUE (gauge_id, reading_time) (CASCADE from river_gauges)
+- **External APIs:** neither needs a key, so there is no API environment
+  variable — the app reads only `DATABASE_URL` and `FLASK_SECRET_KEY`.
+  - **weather.gov** — `/points/{lat},{lon}` then `/gridpoints/{office}/{x},{y}/forecast`. Must send a `User-Agent` header. Cached in `weather_forecasts` for 1 hour.
+  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `monitoring-locations` (bbox), `latest-continuous`, `continuous?time=P7D`. Flow is parameter `00060`, gage height `00065`. Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
+  - Check them with the `check-apis` skill.
+- **Rules for this project:**
+  - Every route that changes data (save, edit a note, remove, log out) requires a signed-in user, is a `POST`, and filters by the signed-in `user_id` in its SQL.
+  - Every external API call has a 5-second timeout, reads the cache table first, and on failure renders the page anyway with a sentence in that panel ("Forecast unavailable right now"). An API is never allowed to make a page 500.
+  - Spatial SQL follows the axis-order rules at the top of `schema.sql`: in with `ST_GeomFromGeoJSON` or `'axis-order=long-lat'`, out with `ST_AsGeoJSON`, `ST_Latitude`, `ST_Longitude`. Never hand-written WKT, never `ST_X`/`ST_Y`.
+  - The area page is Mayes's template; Harris's panels go into it through `{% include "_conditions.html" %}`, so neither partner edits the other's file to add a panel.
+  - The pipeline runs on a laptop only. Never import geopandas/shapely from the web app or add them to the top-level `requirements.txt`.
+  - Passwords use `werkzeug.security` (`generate_password_hash` / `check_password_hash`), which comes with Flask — no new package.
+- **Do not:**
+  - Do not read `.env`, print a secret, or run `config:show` — see "Secrets" below.
+  - Do not edit `prd.md` sections 1–9; scope changes are a dated row in its Scope changes table plus an issue.
+  - Do not add a table or column without asking, and never change `schema.sql` without `schema.md`'s change log and the diagram in the same commit.
+  - Do not edit the other partner's files (section 7 of `prd.md`); suggest an issue for them instead.
+  - Do not call weather.gov or USGS from the map's list or GeoJSON routes — only from the area page, one area at a time.
+  - Do not create a second Dokku project app. The team has one: `martin-marchetti-project`.
 
 The course pages — each phase's brief, its rubric and the lessons — are on the
 course site, not in this repository: <https://iscs1.gcsu.edu/4210> or
@@ -61,8 +110,10 @@ Scope changes row and an issue instead.
   files, say so and suggest an issue for them, rather than editing their code.
 - **Shared files** — `app.py`, `templates/base.html`, `database/schema.sql` —
   change only through a pull request the partner reviews.
-- **Each partner deploys their own Dokku app** from the same repository. Both
-  must run the same commit when work is submitted.
+- **The team has one Dokku app**, `martin-marchetti-project`
+  (<https://iscs2.gcsu.edu:7247/>), created by Mayes. Dr. Marshall gives Harris
+  access to it once Phase 1 is turned in; from then on both partners push to
+  the same app. Never create a second project app.
 
 ## The loop
 
@@ -275,13 +326,13 @@ The Dokku app name must **start with the student's netid, with dots turned into
 dashes**. Signing in to iscs1 as `ava.dente` means apps named `ava-dente-…`.
 An app name that does not start with their own netid is refused by the server.
 
-Each partner has their **own** app, `<their-netid>-project`, and their own
-`dokku` remote pointing at it.
+This team has **one** app, `martin-marchetti-project`, created by Mayes
+(netid `martin.marchetti`). Both partners add a `dokku` remote pointing at it;
+nobody runs `apps:create` again.
 
 ```bash
-# once per partner
-ssh dokku@iscs2.gcsu.edu apps:create ava-dente-project
-git remote add dokku dokku@iscs2.gcsu.edu:ava-dente-project
+# once per partner (the app already exists)
+git remote add dokku dokku@iscs2.gcsu.edu:martin-marchetti-project
 
 # every time the live site should catch up
 git add .

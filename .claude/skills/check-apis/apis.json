@@ -1,9 +1,21 @@
 {
-  "_about": "One entry per API in prd.md section 8. Write a key as {ENV_VAR_NAME} - the script fills it in from .env and never prints it. Replace the Open-Meteo example with your own APIs once they are chosen.",
+  "_about": "One entry per API in prd.md section 8. Neither API needs a key. Coordinates are Oconee National Forest near Milledgeville; the gauge is USGS-02223000, the Oconee River at Milledgeville. weather.gov is two calls: /points turns a lat/lon into a forecast grid, then that grid's /forecast.",
   "apis": [
     {
-      "name": "Open-Meteo",
-      "url": "https://api.open-meteo.com/v1/forecast?latitude=33.08&longitude=-83.23&current=temperature_2m,precipitation&temperature_unit=fahrenheit"
+      "name": "weather.gov points",
+      "url": "https://api.weather.gov/points/33.08,-83.23"
+    },
+    {
+      "name": "weather.gov forecast",
+      "url": "https://api.weather.gov/gridpoints/FFC/96,61/forecast"
+    },
+    {
+      "name": "USGS Water Data gauges near an area",
+      "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/monitoring-locations/items?f=json&bbox=-83.40,32.95,-83.05,33.20&site_type_code=ST&limit=5"
+    },
+    {
+      "name": "USGS Water Data latest reading",
+      "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-02223000"
     }
   ]
 }
