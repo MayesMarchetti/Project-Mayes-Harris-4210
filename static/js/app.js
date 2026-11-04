@@ -4,10 +4,10 @@
    ========================================================================== */
 
 // ---- Data source configuration --------------------------------------------
-// The API is served by server.py on the same origin. Change API_BASE if you
-// host the API somewhere else (that server would then need CORS enabled).
+// The API is the areas blueprint (blueprints/areas.py) on the same Flask app.
 const API_BASE = "/api";
-const BOUNDARY_URL = "data/georgia-boundary.geojson";
+// Set in templates/index.html with url_for, so it always points into /static/.
+const BOUNDARY_URL = window.BOUNDARY_URL || "/static/data/georgia-boundary.geojson";
 
 // ---- App state ------------------------------------------------------------
 const state = {
@@ -117,7 +117,7 @@ async function update() {
     console.error("[Georgia Outdoors]", err);
     els.resultsCount.textContent = "";
     renderMessage("⚠️", "Couldn't load areas",
-      "Make sure the server is running (python server.py) and the database is set up. See README.md.");
+      "The database may not be set up yet: check that DATABASE_URL is set and the tables are loaded. See README.md.");
     return;
   }
   MapView.renderMarkers(state.areas);

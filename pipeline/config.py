@@ -18,7 +18,7 @@ RAW_DATA = ROOT / "raw_data"
 #   https://<server>/arcgis/rest/services/<folder>/GADNRLands2015/MapServer/0
 # (a trailing /query is fine too).
 # ---------------------------------------------------------------------------
-DNR_REST_URL = ""
+DNR_REST_URL = "https://geospat.gatech.edu/arcgis/rest/services/Coast/GCAMP_Fisheries/MapServer/20"
 DNR_WHERE = "1=1"          # optional server-side filter
 DNR_PAGE_SIZE = 1000       # the service's maxRecordCount
 

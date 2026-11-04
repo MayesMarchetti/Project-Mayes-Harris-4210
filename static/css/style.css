@@ -1,7 +1,8 @@
-/* ==========================================================================
-   Georgia Outdoors — styles
-   Earthy palette: forest greens, moss, tans, and bark browns.
-   ========================================================================== */
+/* Your styles go here. Anything in this file loads after Bootstrap, so it wins.
+ *
+ * Georgia Outdoors: an earthy palette of forest greens, moss, tans, and bark
+ * browns. Most of these rules style the map page (templates/index.html).
+ */
 
 :root {
   --forest: #2f4f3a;
@@ -15,64 +16,46 @@
   --muted: #6b6a5c;
   --white: #fffdf8;
 
-  /* Activity colors — keep in sync with ACTIVITY_STYLES in js/map.js */
+  /* Activity colors: keep in sync with ACTIVITY_STYLES in static/js/map.js */
   --hiking: #2e7d32;
   --fishing: #1565c0;
   --hunting: #d35400;
 
   --sidebar-width: 320px;
-  --header-height: 64px;
+  --header-height: 56px;   /* height of Bootstrap's navbar in base.html */
   --radius: 10px;
   --shadow: 0 2px 10px rgba(35, 39, 31, 0.15);
-  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
-* { box-sizing: border-box; }
+body { color: var(--ink); background: var(--sand); }
 
-html, body {
-  margin: 0;
-  height: 100%;
-  font-family: var(--font);
-  color: var(--ink);
-  background: var(--sand);
-}
+/* Bootstrap's bg-success, darkened to the site's forest green */
+.navbar.bg-success, footer.bg-success { background-color: var(--forest) !important; }
 
-button { font: inherit; cursor: pointer; }
-
-/* ---------- Header ---------- */
-.site-header {
-  height: var(--header-height);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 20px;
-  background: linear-gradient(90deg, var(--forest-dark), var(--forest) 60%, var(--moss));
-  color: var(--white);
-  box-shadow: var(--shadow);
-  position: relative;
-  z-index: 1100;
-}
-.brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.3px; }
-.tagline { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.85; }
-
+/* Phones only (see the media query at the bottom): opens the sidebar drawer */
 .menu-toggle {
   display: none;
+  position: absolute;
+  top: 10px;
+  left: 54px;
+  z-index: 1010;
   flex-direction: column;
   justify-content: center;
   gap: 4px;
   width: 40px;
   height: 40px;
-  padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 9px;
+  border: none;
   border-radius: 8px;
-  background: transparent;
+  background: var(--forest);
+  box-shadow: var(--shadow);
 }
 .menu-toggle span { display: block; height: 2px; background: var(--white); border-radius: 2px; }
 
 /* ---------- Layout ---------- */
 .layout {
   display: flex;
-  height: calc(100% - var(--header-height));
+  height: calc(100vh - var(--header-height));
 }
 
 .sidebar {
@@ -267,7 +250,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Popups ---------- */
 .leaflet-popup-content-wrapper { border-radius: var(--radius); }
-.leaflet-popup-content { margin: 12px 14px; font-family: var(--font); }
+.leaflet-popup-content { margin: 12px 14px; }
 .popup h3 { margin: 0 0 6px; font-size: 1rem; color: var(--forest-dark); }
 .popup dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: 0.82rem; }
 .popup dt { color: var(--muted); }
@@ -345,7 +328,6 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Mobile: slide-out drawer ---------- */
 @media (max-width: 768px) {
   .menu-toggle { display: flex; }
-  .tagline { display: none; }
 
   .sidebar {
     position: fixed;

@@ -1,0 +1,12 @@
+# Packages for the data pipeline only. Install on your own computer with:
+#     pip install -r pipeline/requirements.txt
+# Kept out of the main requirements.txt on purpose: the class server never runs
+# the pipeline, and geopandas would not fit its 256 MB container.
+-r ../requirements.txt
+geopandas>=0.14
+shapely>=2.0
+pyproj>=3.6
+pyogrio>=0.7          # reads shapefiles, GeoJSON, and .gdb geodatabases
+pandas>=2.0
+requests>=2.31        # download_dnr.py
+SQLAlchemy>=2.0

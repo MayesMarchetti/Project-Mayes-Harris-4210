@@ -1,0 +1,9 @@
+{
+  "_about": "One entry per API in prd.md section 8. Write a key as {ENV_VAR_NAME} - the script fills it in from .env and never prints it. Replace the Open-Meteo example with your own APIs once they are chosen.",
+  "apis": [
+    {
+      "name": "Open-Meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=33.08&longitude=-83.23&current=temperature_2m,precipitation&temperature_unit=fahrenheit"
+    }
+  ]
+}
