@@ -1,8 +1,12 @@
 # Schema diagram
 
-Commit your schema diagram **in this folder**, as a PNG, JPG or SVG — e.g.
-`schema.png` — and delete this sentence once it is here.
+![Georgia Outdoors schema](schema.png)
 
-It has to be legible, show **every table**, mark **primary and foreign keys**,
-and draw the **relationships** (one-to-many, many-to-many through the junction
-table). When `schema.sql` changes, the diagram changes in the same commit.
+- `schema.png` — the diagram, for reading.
+- `schema.svg` — the same diagram as an editable vector file; `schema.png` is a
+  screenshot of it.
+
+Every table in `../schema.sql` is shown, with **PK**, **FK** and **UQ** marked,
+a line for every foreign key labelled with its `ON DELETE` rule, and
+cardinality (`1`, `N`, `0..1`) at each end. Green tables are Mayes's, blue are
+Harris's. When `schema.sql` changes, both files here change in the same commit.

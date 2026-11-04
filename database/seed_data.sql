@@ -2,7 +2,8 @@
 --
 -- The cities insert is safe to run more than once (ON DUPLICATE KEY UPDATE).
 -- The examples insert is not: clear that table first if you re-run this file.
--- The `areas` table is not seeded here; pipeline/build_db.py fills it.
+-- The `areas` and `area_activities` tables are not seeded here;
+-- pipeline/build_db.py fills them. The activities insert is safe to re-run.
 
 -- The kit's rows for the examples table. Remove them with the table.
 INSERT INTO examples (name, description) VALUES
@@ -44,3 +45,11 @@ INSERT INTO cities (name, county, location) VALUES
     ('Waycross',      'Ware',       ST_GeomFromText('POINT(-82.3540 31.2136)', 4326, 'axis-order=long-lat'))
 AS new
 ON DUPLICATE KEY UPDATE county = new.county, location = new.location;
+
+-- The three activities. The pipeline and the map's toggles use the slugs.
+INSERT INTO activities (slug, name) VALUES
+    ('hunting', 'Hunting'),
+    ('fishing', 'Fishing'),
+    ('hiking',  'Hiking')
+AS new
+ON DUPLICATE KEY UPDATE name = new.name;

@@ -6,16 +6,37 @@
 
 # Georgia Outdoors
 
-A map of the public lands in Georgia where you can hunt, fish, or hike. Pick a city and a distance, switch activities on and off, and the map shows each matching area's boundary, who manages it, its size, and a short description, with links for directions and the managing agency. _TODO: the problem and who has it, from prd.md sections 1–4._
+**Live:** <https://iscs2.gcsu.edu:7247/> · health check: <https://iscs2.gcsu.edu:7247/healthz>
+
+A map of Georgia's public land where you can hunt, fish or hike — and, for any
+one area, its weekend forecast and the current flow of its nearest river, on
+one page.
+
+**Who it is for, and why.** We — Mayes and Harris — plan weekend trips on
+public land around Milledgeville. Deciding where to go today means the Georgia
+DNR's WMA pages and regulations PDF, Google Maps, a weather app for the nearest
+town, and the USGS Water Dashboard for the river, none of which knows about the
+others; the river check is the one that gets skipped and the one that ruins a
+fishing trip. Georgia Outdoors puts the land, the activities, the forecast for
+that spot and the nearest river gauge in one place, and lets a signed-in member
+keep a list of saved areas with notes.
+
+**How we will know it worked:** on a phone, one of us picks a fishing area
+within 25 miles of Milledgeville and sees its weekend forecast and nearest
+river flow in under two minutes, without opening any other website.
+([`prd.md`](prd.md) sections 1–4.)
 
 ## Team
 
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
-| _TODO_ | _TODO: @username_ | _TODO: the blueprints, templates, tables and integrations that are yours_ | _TODO: https://iscs2.gcsu.edu:<port>/_ |
-| _TODO_ | _TODO_ | _TODO_ | _TODO_ |
+| Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`; tables `areas`, `cities`, `activities`, `area_activities`. Core C1–C3 | <https://iscs2.gcsu.edu:7247/> |
+| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/auth.py` (register / log in / log out), `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `templates/auth/`, `templates/my_areas.html`, `templates/_conditions.html`; tables `users`, `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C4–C7 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
-Both apps run the same commit of `main`.
+The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
+both partners deploy the same commit of `main` to it. Shared files (`app.py`,
+`templates/base.html`, `database/schema.sql`, the documents) change only
+through a pull request the other partner reviews.
 
 ## Project documents
 
@@ -32,15 +53,20 @@ Both apps run the same commit of `main`.
 
 ## Features
 
-What the application does today. _TODO: mark each Core or Nice-to-have to match prd.md._
+From [`prd.md`](prd.md) section 6. **Built** means it works on the live site
+today; everything else is planned for Modules 7–8 and tracked in the
+[Core](../../milestone/1) and Nice-to-have milestones.
 
-- Map of Georgia with every public area's boundary, colored by activity, and clustered center markers
-- City search with a 10 / 25 / 50 / 100-mile radius filter
-- Hunting, fishing, and hiking toggles, any combination
-- A results list; clicking an area zooms to it and shows its details
-- Area details: description, activities, acreage, agency, county, a Google Maps directions link, and the official website
-- Works on a phone: the filters slide out from a menu button
-- A data pipeline that loads PAD-US and Georgia DNR lands into MySQL, tags activities by rule, and writes each description from the stored facts
+| # | Feature | Owner | Status |
+|---|---|---|---|
+| C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Data is live (391 areas); the move from the JSON column to `area_activities` is to do |
+| C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built; acceptance checks still to run |
+| C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Details show in a map popup today; the page is to do |
+| C4 | Accounts: register, log in, log out | Harris | To do |
+| C5 | Forecast for the area from weather.gov, cached for an hour | Harris | To do |
+| C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | To do |
+| C7 | Saved areas with notes at `/my-areas` | Harris | To do |
+| N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
 
 ## Problem walkthrough
 
@@ -52,13 +78,13 @@ finish._
 ## Configuration
 
 Every environment variable the app reads. **Names, never values.** Someone
-should be able to deploy this project from this README alone.
+should be able to deploy this project from this README alone. Neither external
+API (weather.gov, USGS Water Data) needs a key, so there is no API variable.
 
 | Variable | What it is for | Where to get it |
 |---|---|---|
 | `DATABASE_URL` | The MySQL connection string. On the server, the class database. Locally, optionally a MySQL server on your own computer (the data pipeline needs one) | Each partner creates a database for their own app on iscs2 and sets this from `mysql:url` with the output hidden (Module 5) |
 | `FLASK_SECRET_KEY` | Signs session cookies, so logins survive a restart | Generate one; never reuse it between apps |
-| _TODO: each API key_ | _TODO_ | _TODO: the sign-up page_ |
 
 ## Tech stack
 
@@ -68,7 +94,9 @@ should be able to deploy this project from this README alone.
 - Leaflet 1.9 and Leaflet.markercluster, with OpenStreetMap tiles
 - Data pipeline: geopandas, shapely, pyproj, SQLAlchemy (run on your own computer, never on the server)
 - Deployed with Dokku on iscs2.gcsu.edu
-- _TODO: each external API, by name_
+- weather.gov (National Weather Service API) — forecasts, no key
+- USGS Water Data API (`api.waterdata.usgs.gov`) — river gauges and flow, no key
+- Chart.js (from a CDN) — the 7-day river flow chart
 
 ---
 
@@ -110,7 +138,7 @@ If your prompt does not start with `(venv)`, the activate line did not run, and
 | File | What it does |
 |---|---|
 | `app.py` | The app itself: the Map and About pages, `/healthz`, error pages, and blueprint registration |
-| `blueprints/areas.py` | The map's data: the `/api/cities`, `/api/areas`, `/api/areas/<id>` and `/api/areas/geojson` routes |
+| `blueprints/areas.py` | The map's data: the `/api/cities`, `/api/areas`, `/api/areas/<id>` and `/api/areas/geojson` routes (Mayes) |
 | `templates/base.html` | The navbar and footer every page shares |
 | `templates/index.html` | The map page: sidebar filters plus the map. Its JavaScript calls the routes in `blueprints/areas.py` |
 | `templates/about.html` | About the site and its data sources |
@@ -120,7 +148,7 @@ If your prompt does not start with `(venv)`, the activate line did not run, and
 | `pipeline/` | Loads the real public-lands data into MySQL. See "Loading the map data" below |
 | `requirements.txt` | The packages the web app needs (the pipeline's are in `pipeline/requirements.txt`) |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. Leave these alone |
-| `database/schema.sql`, `seed_data.sql` | The tables (`areas`, `cities`, and the kit's `examples`) and starting rows (the cities) |
+| `database/schema.sql`, `seed_data.sql` | The nine tables (see `schema.md`) plus the kit's `examples`, and the starting rows (cities, activities) |
 | `database/schema.md`, `database/diagram/` | Why the schema is the shape it is, with a change log, and its diagram |
 | `blueprints/examples.py`, `templates/examples.html` | The kit's example. Remove once you no longer need it (see below) |
 | `CLAUDE.md`, `prd.md`, `.github/`, `.claude/`, `docs/` | The course's process files |
@@ -240,17 +268,11 @@ Two remotes, two different jobs. You need **both**.
 | `origin` | GitHub. Your code and its history. This is what gets graded |
 | `dokku` | The class server. This is what makes the site live |
 
-**Each partner has their own app**, from the same repository. Your app name
-starts with your netid, dots turned into dashes. So if you sign in to iscs1 as
-`ava.dente`, your app is `ava-dente-project`. Use *your* name below, not hers —
-the server refuses a name that is not yours.
+**The team has one app**, `martin-marchetti-project`, already created by
+Mayes. Do not create a second one. Each partner adds the same remote once:
 
 ```bash
-# once per partner
-ssh dokku@iscs2.gcsu.edu apps:create ava-dente-project
-
-# the server prints your URL and your git remote; add it
-git remote add dokku dokku@iscs2.gcsu.edu:ava-dente-project
+git remote add dokku dokku@iscs2.gcsu.edu:martin-marchetti-project
 ```
 
 Then, every time you want the live site to catch up with your edits:
