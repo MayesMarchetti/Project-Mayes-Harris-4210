@@ -21,53 +21,70 @@ Deciding **where to go this weekend** to hunt, fish or hike on public land in
 Georgia takes four or five websites, and none of them answers the whole
 question. The question is always the same three parts:
 
-1. **Which public land near me allows what I want to do?** The Georgia DNR
-   lists Wildlife Management Areas one page at a time, with the allowed
-   activities buried in a PDF regulations guide. National forest, Corps of
-   Engineers and state park land is on other agencies' sites. Nobody shows
-   "every public area within 25 miles of Milledgeville where I can fish" on one
-   map.
-2. **Is it worth going on Saturday?** That means a separate weather app — for a
-   town, not for the middle of the WMA — and, for fishing or paddling, the USGS
-   Water Dashboard to see whether the river is high and muddy after rain.
+1. **Which public land near me allows what I want to do?** Georgia DNR's
+   Wildlife Resources Division lists Wildlife Management Areas one page at a
+   time, and what is allowed on each — season dates, quota hunts, sign-in
+   rules — is in the yearly hunting regulations guide, not on a map. Land
+   managed by someone else (the Forest Service's Oconee National Forest,
+   Georgia Power's Lake Sinclair access, county parks) is on other sites
+   entirely. Around Milledgeville that is six separate public areas within 25
+   miles — Oconee Greenway Park (0.9 mi), Bartram Forest WMA (5.7 mi), Lake
+   Sinclair Boat Ramp (8.8 mi), B. F. Grant WMA (17.2 mi), Cedar Creek WMA
+   (18.4 mi) and Oconee WMA (21.0 mi) — and no single site shows them together
+   or says which allow fishing (two of the six).
+2. **Is it worth going on Saturday?** That means a weather app — whose
+   forecast is for a town, not for the middle of a 40,000-acre WMA — and, for
+   fishing, the USGS Water Dashboard. On the Oconee the river check matters
+   more than most: below Sinclair Dam the flow is set by Georgia Power's
+   hydropower releases as well as by rain, so the river can rise within hours
+   on a dry day. The gauge directly below the dam (USGS-02222510) shows it; a
+   weather app cannot.
 3. **Where were the good spots?** The places we liked live in Google Maps pins
-   with no notes, in text messages, or in memory.
+   with no notes, in a group chat's scroll-back, or in memory — none of which
+   records what we did there or which part of the WMA was good.
 
-The cost is time and bad trips: twenty minutes of tab-switching before every
-outing, and some Saturdays spent driving to a river that was blown out, which
-one look at the gauge would have shown.
+The cost is time and wasted trips: by our estimate 15–25 minutes of
+tab-switching before each outing (issue #12 measures it), and the occasional
+drive to a river that is high and muddy, which one look at the right gauge
+would have shown.
 
 ## 2. Who Has It
 
-**We do — Mayes Marchetti and Harris Whiddon**, Georgia College students who
-hunt, fish and hike on public land within about an hour of Milledgeville
-(Oconee National Forest, Cedar Creek WMA, B.F. Grant WMA, Lake Sinclair and
-the Oconee River), and the friends we plan trips with in a group chat. We plan
-these trips most weekends of the school year, so we know the current process
-first-hand, step by step.
+**We do — Mayes Marchetti and Harris Whiddon**, CBIS 4210 students at Georgia
+College in Milledgeville who hunt, fish and hike on public land within about
+an hour of campus: the WMAs above, Lake Sinclair and the Oconee River, and
+Oconee National Forest (39 miles). We plan these trips ourselves, on our
+phones, with friends in a group chat, so we know the current process
+first-hand, step by step — and we will be the first people to run the success
+test.
 
 ## 3. What They Do Today
 
-For a typical Saturday trip, today:
+For a typical Saturday trip, today, on a phone:
 
-1. Open the **Georgia DNR Wildlife Resources** site, find the WMA list, open
-   each nearby WMA's page, and check the hunting regulations PDF for which
-   seasons and activities apply there.
-2. Open **Google Maps** to see how far each candidate is and whether the
-   boundary is near a road we know. Agency land outside DNR (national forest,
-   Corps lake land) means a third site.
-3. Open a **weather app** for the nearest town, which may be 15 miles from the
-   area and a different forecast.
-4. For fishing, open the **USGS Water Dashboard**, find a gauge on the right
-   river by panning a national map, and read its flow.
-5. Text the group a link, and drop a **Google Maps pin** to remember it.
+1. **Georgia DNR Wildlife Resources** (georgiawildlife.com): find the WMA
+   list, open each nearby WMA's page, then check the regulations guide for
+   that WMA's dates and rules. Anyone 16–64 without a hunting or fishing
+   licence also needs a Georgia Outdoor Recreation Pass to use a WMA, bought
+   separately on Go Outdoors Georgia.
+2. **The other land managers' sites**: the Forest Service for Oconee National
+   Forest, Georgia Power for Lake Sinclair access. Each has its own map in its
+   own format.
+3. **Google Maps**: paste each candidate in to see how far it is and which
+   road reaches it. Google Maps does not show WMA boundaries, so it is easy to
+   be unsure whether a pull-off is inside the area.
+4. **A weather app**, for Milledgeville or Eatonton rather than the area.
+5. **USGS Water Dashboard** (for fishing): pan a national map to the right
+   river, find a gauge, and read its flow — with no indication of what is
+   normal for that gauge this week.
+6. **Text the group** a link, and drop a **Google Maps pin** to remember it.
 
 **Why that is not good enough:** no step knows about the others. The DNR site
 does not know the forecast, the weather app does not know where the WMA is,
 the USGS map does not know which gauge matters for which area, and the pins
 have no notes and no activities. Every trip starts the search from zero, and
-the river check is the step most often skipped — which is the step that ruins
-a fishing trip.
+the river check — the slowest step, and the one only USGS can answer — is the
+one most often skipped.
 
 ## 4. Success Test
 
@@ -75,7 +92,7 @@ a fishing trip.
 within 25 miles of Milledgeville that allows fishing, and see its forecast for
 the weekend and the current flow of its nearest river gauge — in under two
 minutes, without opening any other website.** We time it against the current
-five-site routine (which we will time first, before Module 7) and both of us
+six-step routine above (measured first, in issue #12, before Module 7) and both of us
 must pass it on the live site.
 
 ## 5. Target Users
