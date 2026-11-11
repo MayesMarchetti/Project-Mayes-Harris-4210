@@ -24,6 +24,19 @@
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Map</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">About</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('examples.examples') }}">Examples</a></li>
+                    <!-- session["email"] is set by blueprints/auth.py when someone signs in -->
+                    {% if session.get("user_id") %}
+                        <li class="nav-item"><span class="navbar-text ms-lg-3">Signed in as {{ session["email"] }}</span></li>
+                        <li class="nav-item">
+                            <!-- Log out is a POST form with a button, not a link -->
+                            <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                                <button type="submit" class="btn btn-link nav-link">Log out</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
