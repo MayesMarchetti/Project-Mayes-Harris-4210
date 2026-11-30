@@ -67,6 +67,7 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | To do |
 | C7 | Saved areas with notes at `/my-areas` | Harris | To do |
 | N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
+| N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Mayes | Nice-to-have; after C4 |
 
 ## Problem walkthrough
 
