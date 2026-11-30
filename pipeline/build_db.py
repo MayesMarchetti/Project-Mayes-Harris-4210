@@ -3,7 +3,8 @@ Run the whole pipeline and load the results into MySQL.
 
     python pipeline/build_db.py
 
-Steps: import -> dedupe (+ WMA CSV) -> classify -> upsert into `areas` -> describe.
+Steps: import -> dedupe (+ WMA CSV) -> classify -> upsert into `areas`
+       -> write `area_activities` -> describe.
 
 Re-running is safe: rows are matched on source_key with
 INSERT ... ON DUPLICATE KEY UPDATE, so existing rows are updated, not duplicated.
@@ -28,9 +29,9 @@ from describe import update_descriptions
 importer = importlib.import_module("import")   # "import" is a keyword, so no plain import statement
 
 COLUMNS = ["source_key", "name", "land_type", "agency", "county", "acres", "centroid", "boundary",
-           "activities", "activity_confidence", "activity_rules", "url", "phone", "sources"]
+           "url", "phone", "sources"]
 GEOMETRY_COLUMNS = {"centroid", "boundary"}
-JSON_COLUMNS = {"activities", "activity_rules", "sources"}
+JSON_COLUMNS = {"sources"}
 
 
 def value_expr(col, i):
@@ -69,9 +70,6 @@ def to_db_row(r):
         "acres": round(float(r["acres"]), 2) if r.get("acres") is not None else None,
         "centroid": json.dumps(mapping(r["centroid"])),
         "boundary": json.dumps(mapping(r["geometry"])),
-        "activities": json.dumps(r["activities"]),
-        "activity_confidence": r["activity_confidence"],
-        "activity_rules": json.dumps(r["activity_rules"]),
         "url": trim(r.get("url"), 500),
         "phone": trim(r.get("phone"), 50),
         "sources": json.dumps(r["sources"]),
@@ -108,6 +106,39 @@ def load_into_mysql(engine, rows):
     return inserted, updated, errors
 
 
+def load_area_activities(engine, records):
+    """Write one area_activities row per area per activity (Core C1).
+
+    `rule` is the first rule that tagged it (classify.py lists them in order).
+    Re-running is safe: the primary key (area_id, activity_id) plus
+    ON DUPLICATE KEY UPDATE means a tag is updated, never duplicated. Rule-based
+    ('likely') tags the classifier no longer makes are removed; a tag someone
+    marked 'confirmed' by hand is never touched.
+    """
+    with engine.begin() as conn:
+        area_ids = dict(conn.execute(text("SELECT source_key, id FROM areas")).all())
+        activity_ids = dict(conn.execute(text("SELECT slug, id FROM activities")).all())
+        rows, stale = [], []
+        for r in records:
+            area_id = area_ids.get(r["source_key"])
+            if area_id is None:
+                continue          # this area failed to load; its error is in the summary
+            for slug in r["activities"]:
+                rows.append({"area_id": area_id, "activity_id": activity_ids[slug],
+                             "rule": r["activity_rules"][slug]["rules"][0][:100]})
+            for slug, activity_id in activity_ids.items():
+                if slug not in r["activities"]:
+                    stale.append({"area_id": area_id, "activity_id": activity_id})
+        if stale:
+            conn.execute(text("DELETE FROM area_activities WHERE area_id = :area_id "
+                              "AND activity_id = :activity_id AND confidence = 'likely'"), stale)
+        if rows:
+            conn.execute(text("INSERT INTO area_activities (area_id, activity_id, rule) "
+                              "VALUES (:area_id, :activity_id, :rule) AS new "
+                              "ON DUPLICATE KEY UPDATE rule = new.rule"), rows)
+    return len(rows)
+
+
 def main():
     started = time.time()
     print("Step 1/4: import")
@@ -124,8 +155,10 @@ def main():
 
     print("Loading into MySQL")
     engine = get_engine(pool_size=1)
-    rows = [to_db_row(r) for r in df.to_dict("records")]
+    records = df.to_dict("records")
+    rows = [to_db_row(r) for r in records]
     inserted, updated, errors = load_into_mysql(engine, rows)
+    tags = load_area_activities(engine, records)
 
     print("Step 4/4: describe")
     written, manual = update_descriptions(engine)
@@ -137,6 +170,7 @@ def main():
     print(f"Skipped:             {sum(skipped.values())}  {skipped if skipped else ''}")
     print(f"Merged duplicates:   {stats['merged_duplicates']}")
     print(f"Errors:              {len(errors)}")
+    print(f"Activity tags:       {tags} rows in area_activities")
     for key, message in errors[:20]:
         print(f"  - {key}: {message}")
     if len(errors) > 20:
