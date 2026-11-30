@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ area.name }} - Georgia Outdoors{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('index') }}">&larr; Back to the map</a></p>
+
+<div class="area-detail">
+    <h1 class="h2">{{ area.name }}</h1>
+
+    {% if area.activities %}
+    <div class="result-chips mb-3">
+        {% for slug in area.activities %}
+            <span class="chip chip-{{ slug }}">{{ activity_labels.get(slug, slug) }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if area.description %}
+    <p class="lead">{{ area.description }}</p>
+    {% endif %}
+
+    <dl class="row">
+        {% if area.land_type %}<dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ area.land_type }}</dd>{% endif %}
+        {% if area.agency %}<dt class="col-sm-3">Managing agency</dt><dd class="col-sm-9">{{ area.agency }}</dd>{% endif %}
+        {% if area.county %}<dt class="col-sm-3">{{ "Counties" if "," in area.county else "County" }}</dt><dd class="col-sm-9">{{ area.county }}</dd>{% endif %}
+        {% if area.acres %}<dt class="col-sm-3">Acres</dt><dd class="col-sm-9">{{ "{:,.0f}".format(area.acres) }}</dd>{% endif %}
+        {% if area.phone %}<dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ area.phone }}</dd>{% endif %}
+    </dl>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <!-- Opens Google Maps with directions to the area's centre point -->
+        <a class="btn btn-success" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/dir/?api=1&destination={{ area.lat }},{{ area.lng }}">Directions</a>
+        {% if area.url %}
+        <a class="btn btn-outline-success" target="_blank" rel="noopener" href="{{ area.url }}">Official website &rarr;</a>
+        {% endif %}
+    </div>
+
+    <p class="text-muted small">
+        Boundaries and activities are approximate. Always check the managing
+        agency's regulations before you go.
+    </p>
+</div>
+
+{#
+  Harris's forecast and river panels (C5, C6) go here. _conditions.html is
+  Harris's file and receives `area` (with area.id, area.lat, area.lng).
+  "ignore missing" lets this page render before that file exists.
+#}
+{% include "_conditions.html" ignore missing %}
+{% endblock %}
