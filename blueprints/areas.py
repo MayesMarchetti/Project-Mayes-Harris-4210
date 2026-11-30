@@ -205,7 +205,7 @@ def areas_geojson():
         cursor.execute(
             "SELECT a.id, a.name, a.land_type, ST_AsGeoJSON(a.boundary, %s) AS geojson, "
             "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
-            "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
+            "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities "
             "FROM areas a "
             "WHERE MBRIntersects(a.boundary, ST_GeomFromGeoJSON(%s, 1, 4326)) "
             "AND EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
