@@ -1,4 +1,8 @@
-"""Accounts: register, log in, log out (Core C4).
+"""Accounts (Core C4): register, log in, log out.
+
+Written by Harris Whiddon and Mayes Marchetti together: Harris built the first
+version (register, log in, log out, Remember me); Mayes added confirm password,
+the members-only /account page, login_required and the cookie settings.
 
 How a login works here, in three pieces:
 
@@ -7,13 +11,20 @@ How a login works here, in three pieces:
      check_password_hash() later answers "does this password match that hash?"
      Both come from werkzeug, which is installed with Flask.
 
-  2. "Being logged in" means Flask's session holds your user_id. The session is
-     a cookie signed with FLASK_SECRET_KEY, so the browser can carry it but
-     cannot change it. The cookie settings (HttpOnly, Secure, SameSite) are in
-     app.py.
+  2. Who is signed in is kept in Flask's `session` - a cookie the browser sends
+     back on every request, signed with FLASK_SECRET_KEY so nobody can edit it.
+     We store two things in it: the member's user_id and their email. The
+     cookie settings (HttpOnly, Secure, SameSite) are in app.py.
 
-  3. login_required (below) is put on any route only members may see. Other
-     blueprints import it: `from blueprints.auth import login_required`.
+     "Remember me": a normal session cookie lasts through every refresh and
+     click, but is deleted when the browser closes. Setting session.permanent =
+     True gives the cookie an expiry date instead (Flask's default is 31 days),
+     so the member is still signed in when they come back. Log out clears it
+     either way.
+
+  3. login_required (below) goes on any route only members may see. Every
+     other page - the map, search, area pages - stays open to visitors.
+     Other blueprints import it: `from blueprints.auth import login_required`.
 """
 
 from functools import wraps
@@ -47,9 +58,7 @@ def _sign_in(user_id, email):
     session.clear()
     session["user_id"] = user_id
     session["email"] = email
-    # permanent = the cookie survives closing the browser (31 days by default),
-    # instead of being forgotten when the browser closes.
-    session.permanent = True
+    session.permanent = bool(request.form.get("remember"))
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -80,21 +89,23 @@ def register():
     try:
         cursor = conn.cursor(dictionary=True)
         try:
+            # Store a hash of the password, never the password itself.
             cursor.execute(
                 "INSERT INTO users (email, password_hash) VALUES (%s, %s)",
                 (email, generate_password_hash(password)),
             )
             conn.commit()
         except IntegrityError:
-            # The UNIQUE key on users.email refused a second row with the same
-            # email. The database is the one place that can never be fooled
-            # about that, so it is the check we rely on.
-            flash("That email already has an account. Log in instead.", "danger")
+            # One account per email: the UNIQUE key on users.email refused a
+            # second row. The database is the one check that two people
+            # registering at the same moment cannot slip past.
+            flash("An account with that email already exists. Log in instead.", "danger")
             return render_template("auth/register.html", email=email), 400
         user_id = cursor.lastrowid
     finally:
         conn.close()
 
+    # Signed in straight away after registering.
     _sign_in(user_id, email)
     flash(f"Welcome! Signed in as {email}.", "success")
     return redirect(url_for("index"))
@@ -112,15 +123,14 @@ def login():
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id, email, password_hash FROM users WHERE email = %s",
-            (email,),
+            "SELECT id, email, password_hash FROM users WHERE email = %s", (email,)
         )
         user = cursor.fetchone()
     finally:
         conn.close()
 
-    # One message for "no such email" and "wrong password", so the page never
-    # tells a stranger which email addresses have accounts.
+    # Same message whether the email or the password was wrong, so the page
+    # never reveals which emails have accounts.
     if user is None or not check_password_hash(user["password_hash"], password):
         flash("Email or password is incorrect.", "danger")
         return render_template("auth/login.html", email=email), 401
@@ -132,10 +142,10 @@ def login():
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
-    # POST only (a button, not a link), so another site cannot log you out by
-    # putting an <img src="/logout"> on its page.
+    # A POST (a button), not a link, because it changes something - and so
+    # another site cannot log you out with an <img src="/logout">.
     session.clear()
-    flash("You are logged out.", "success")
+    flash("Logged out.", "success")
     return redirect(url_for("index"))
 
 
