@@ -33,6 +33,15 @@ if not _configured_key:
         "startup. Sessions will not survive a restart."
     )
 
+# The login cookie (Core C4). Flask already makes it HttpOnly, so JavaScript on
+# the page can never read it. Secure means the browser only sends it over
+# https, which the live site uses. SameSite=Lax means another website cannot
+# make your browser send it along with a form POST, so a stranger's page cannot
+# submit forms here as you.
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 # Does a database connection string exist? Nothing connects here; this only
 # asks. The Examples page uses it to explain itself when there is no database.
 app.config["DATABASE_CONFIGURED"] = is_configured()
@@ -64,9 +73,11 @@ def healthz():
 # A blueprint is a group of related pages kept in its own file. Register each
 # one here. You will add your own in Module 4 and remove the examples one.
 from blueprints.areas import areas_bp  # noqa: E402
+from blueprints.auth import auth_bp  # noqa: E402
 from blueprints.examples import examples_bp  # noqa: E402
 
 app.register_blueprint(areas_bp)
+app.register_blueprint(auth_bp)
 app.register_blueprint(examples_bp)
 
 
