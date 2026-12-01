@@ -319,4 +319,5 @@ Phase 1 passed. Each line says what changed, why, and the issue that carries it.
 
 | Date | Change | Why | Issue |
 |---|---|---|---|
-| | | | |
+| 2026-11-30 | **Added Nice-to-have N8, Personal pins** (owner: Mayes). A signed-in member drops a pin on an exact spot on the map with their own description of what they did there; pins are private to that member and kept in a new `pins` table (user → pins, CASCADE). Depends on C4 | Section 3 names Google Maps pins with no notes as part of the problem. C7 notes a whole area and N2 logs trips against an area, but neither records a single spot within one. Nice-to-have, so Core C1–C7 still come first | #24 |
+| 2026-11-30 | **C4 Accounts moves from Harris to Mayes**, with Harris's agreement: `blueprints/auth.py`, `templates/auth/` and the `users` table. C4's Done when is unchanged. Harris keeps C5–C7 | Mayes needs accounts in place to build N8 (personal pins), and Harris keeps the conditions panels and saved areas | #7 |
