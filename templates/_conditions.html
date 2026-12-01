@@ -1,0 +1,36 @@
+{#
+  Harris's panels on the area page (Core C5; C6's river panel goes here later).
+  Mayes's templates/area.html includes this file, and it can use everything
+  area.html has, including `area` (area.id, area.lat, area.lng).
+
+  area_forecast() is in blueprints/conditions.py. It reads the cache or calls
+  weather.gov, and gives back None if there is no forecast to show.
+#}
+{% set forecast = area_forecast(area) %}
+
+<section class="mt-4">
+    <h2 class="h4">Forecast</h2>
+
+    {% if forecast %}
+        <div class="row g-2">
+            {% for period in forecast.periods %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold">{{ period.name }}</div>
+                        <div class="fs-4">{{ period.temperature }}&deg;{{ period.temperatureUnit }}</div>
+                        {# weather.gov leaves chance of rain empty (null) when there is none #}
+                        <div class="small">Rain: {{ period.probabilityOfPrecipitation.value or 0 }}%</div>
+                        <div class="small text-muted">{{ period.shortForecast }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="small text-muted mt-2">
+            From the National Weather Service for this area's centre point, as of {{ forecast.as_of }}.
+        </p>
+    {% else %}
+        <p class="text-muted">Forecast unavailable right now. The rest of this page is still current.</p>
+    {% endif %}
+</section>
