@@ -203,6 +203,10 @@ body { color: var(--ink); background: var(--sand); }
   color: var(--white);
   background: var(--chip-color);
 }
+/* The area page (templates/area.html) colours chips by class, not inline style */
+.chip-hunting { --chip-color: var(--hunting); }
+.chip-fishing { --chip-color: var(--fishing); }
+.chip-hiking  { --chip-color: var(--hiking); }
 
 .empty-state {
   text-align: center;
