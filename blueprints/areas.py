@@ -10,6 +10,10 @@ JavaScript in static/js/app.js calls these routes and draws what comes back:
     GET /api/areas/geojson?bbox=minLng,minLat,maxLng,maxLat&activities=
                                        boundary polygons inside the visible map
 
+It also has one HTML page (Core C3):
+
+    GET /areas/<id>                    the area page, templates/area.html
+
 Same shape as blueprints/examples.py: a new connection per request, closed in
 a finally block, %s placeholders, and every query written out in full.
 
@@ -23,7 +27,7 @@ import json
 import math
 from decimal import Decimal
 
-from flask import Blueprint, abort, jsonify, request
+from flask import Blueprint, abort, jsonify, render_template, request
 
 from database import get_connection
 
@@ -227,3 +231,31 @@ def area_detail(area_id):
     if row is None:
         abort(404)
     return jsonify(clean_row(row))
+
+
+# --- The area page (Core C3) --------------------------------------------------
+# A real page, not JSON: it can be texted to someone and opens without signing
+# in. Harris's forecast and river panels go in through templates/_conditions.html.
+ACTIVITY_LABELS = {"hunting": "Hunting", "fishing": "Fishing", "hiking": "Hiking"}
+
+
+@areas_bp.route("/areas/<int:area_id>")
+def area_page(area_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, name, land_type, agency, county, acres, "
+            "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
+            "activities, description, url, phone "
+            "FROM areas WHERE id = %s",
+            (area_id,),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        # No such area: the site's normal "Page not found" page, not an error.
+        abort(404)
+    area = clean_row(row)
+    return render_template("area.html", area=area, activity_labels=ACTIVITY_LABELS)
