@@ -28,7 +28,11 @@
             {% endfor %}
         </div>
         <p class="small text-muted mt-2">
-            From the National Weather Service for this area's centre point, as of {{ forecast.as_of }}.
+            {% if forecast.stale %}
+                weather.gov is not answering right now; this is the last forecast saved, from {{ forecast.as_of }}.
+            {% else %}
+                From the National Weather Service for this area's centre point, as of {{ forecast.as_of }}.
+            {% endif %}
         </p>
     {% else %}
         <p class="text-muted">Forecast unavailable right now. The rest of this page is still current.</p>
