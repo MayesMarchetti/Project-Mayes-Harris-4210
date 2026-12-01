@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up - Georgia Outdoors{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <h1 class="h3 mb-3">Create an account</h1>
+        <form method="post" action="{{ url_for('auth.register') }}">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email"
+                       value="{{ email or '' }}" maxlength="255" autocomplete="email" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password"
+                       minlength="8" autocomplete="new-password" required>
+                <div class="form-text">At least 8 characters.</div>
+            </div>
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label">Confirm password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                       minlength="8" autocomplete="new-password" required>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                <label for="remember" class="form-check-label">Remember me</label>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Create account</button>
+        </form>
+        <p class="mt-3">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+        <!-- An account is optional: the map, search and area pages are open to everyone -->
+        <p><a href="{{ url_for('index') }}">Continue without an account</a> — the map works without logging in.</p>
+    </div>
+</div>
+{% endblock %}

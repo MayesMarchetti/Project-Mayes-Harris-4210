@@ -62,7 +62,7 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Data is live (391 areas); the move from the JSON column to `area_activities` is to do |
 | C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built; acceptance checks still to run |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Details show in a map popup today; the page is to do |
-| C4 | Accounts: register, log in, log out | Mayes (from Harris, 2026-11-30) | To do |
+| C4 | Accounts: register, log in, log out; members-only `/account` page | Mayes (from Harris, 2026-11-30) | Built and checked on the live site; in review (#26) |
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | To do |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | To do |
 | C7 | Saved areas with notes at `/my-areas` | Harris | To do |
