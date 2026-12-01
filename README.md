@@ -30,8 +30,8 @@ river flow in under two minutes, without opening any other website.
 
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
-| Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`; tables `areas`, `cities`, `activities`, `area_activities`. Core C1–C3 | <https://iscs2.gcsu.edu:7247/> |
-| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/auth.py` (register / log in / log out), `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `templates/auth/`, `templates/my_areas.html`, `templates/_conditions.html`; tables `users`, `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C4–C7 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
+| Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register / log in / log out); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 | <https://iscs2.gcsu.edu:7247/> |
+| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `templates/my_areas.html`, `templates/_conditions.html`; tables `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
 The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
 both partners deploy the same commit of `main` to it. Shared files (`app.py`,
@@ -62,11 +62,12 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Data is live (391 areas); the move from the JSON column to `area_activities` is to do |
 | C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built; acceptance checks still to run |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Details show in a map popup today; the page is to do |
-| C4 | Accounts: register, log in, log out | Harris | To do |
+| C4 | Accounts: register, log in, log out | Mayes (from Harris, 2026-11-30) | To do |
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | To do |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | To do |
 | C7 | Saved areas with notes at `/my-areas` | Harris | To do |
 | N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
+| N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Mayes | Nice-to-have; after C4 |
 
 ## Problem walkthrough
 
