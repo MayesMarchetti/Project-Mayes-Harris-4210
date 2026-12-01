@@ -233,6 +233,7 @@ const MapView = (() => {
         ${area.description ? `<p class="area-desc">${escapeHtml(area.description)}</p>` : ""}
         <dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
         <div class="area-links">
+          <a href="/areas/${area.id}">Area page &rarr;</a>
           <a href="${directionsUrl(area)}" target="_blank" rel="noopener">Directions</a>
           ${website}
         </div>
