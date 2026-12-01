@@ -9,17 +9,20 @@ How area_forecast() decides what to show, in order:
 
   1. The cache. If weather_forecasts has a row for this area that is less than
      an hour old, use it. No call to weather.gov at all.
-  2. weather.gov, two calls:
+  2. weather.gov:
        /points/{lat},{lon}                 which forecast grid square is this?
        /gridpoints/{office}/{x},{y}/forecast   that square's forecast
-     Every call sends a User-Agent (weather.gov refuses requests without one)
-     and gives up after 5 seconds.
+     The grid square is saved with the forecast, so once an area has a row,
+     /points is skipped and a refresh is one call, not two. Every call sends
+     a User-Agent (weather.gov refuses requests without one) and gives up
+     after 5 seconds.
   3. Save what came back in weather_forecasts, so the next visitor within the
      hour gets it from step 1.
 
-If weather.gov is down, slow or sends something unexpected, it returns None
-and the panel says "Forecast unavailable right now". An API is never allowed
-to make the page crash.
+If weather.gov is down, slow or sends something unexpected, the last saved
+forecast is shown, labelled with its time ("stale"). If there is none, it
+returns None and the panel says "Forecast unavailable right now". An API is
+never allowed to make the page crash.
 """
 
 import json
@@ -51,12 +54,15 @@ def _get_json(url):
         return json.load(response)
 
 
-def _fetch_from_weather_gov(lat, lng):
-    """Ask weather.gov for the forecast at one point. Two calls."""
+def _find_grid(lat, lng):
+    """Which weather.gov forecast grid square a point is in. One call."""
     # weather.gov wants at most 4 decimal places in the point.
     point = _get_json(f"{WEATHER_API}/points/{lat:.4f},{lng:.4f}")["properties"]
-    grid_id, grid_x, grid_y = point["gridId"], point["gridX"], point["gridY"]
+    return point["gridId"], point["gridX"], point["gridY"]
 
+
+def _fetch_forecast(grid_id, grid_x, grid_y):
+    """One grid square's forecast. One call. Returns (periods, updated)."""
     forecast = _get_json(
         f"{WEATHER_API}/gridpoints/{grid_id}/{grid_x},{grid_y}/forecast"
     )["properties"]
@@ -64,35 +70,44 @@ def _fetch_from_weather_gov(lat, lng):
     # updateTime looks like "2026-12-01T11:11:40+00:00": weather.gov's own
     # "this forecast was written at" time, stored as UTC without the offset.
     updated = datetime.fromisoformat(forecast["updateTime"]).replace(tzinfo=None)
-    return grid_id, grid_x, grid_y, forecast["periods"], updated
+    return forecast["periods"], updated
 
 
 @conditions_bp.app_template_global()
 def area_forecast(area):
     """The forecast panel's data for one area, or None if there is none.
 
-    Returns {"periods": [...6 periods...], "as_of": "9:42 AM, Dec 01"}.
-    app_template_global() is what lets _conditions.html call this by name.
+    Returns {"periods": [...6 periods...], "as_of": "9:42 AM, Dec 01",
+    "stale": False}. "stale" is True when weather.gov did not answer and this
+    is the last forecast saved. app_template_global() is what lets
+    _conditions.html call this by name.
     """
+    stale = False
+
     conn = get_connection()
     try:
         cursor = conn.cursor(dictionary=True)
 
-        # 1. The cache: this area's forecast, only if fetched in the last hour.
+        # 1. The cache: this area's saved forecast, however old, and whether
+        # it was fetched in the last hour (fresh is 1 or 0).
         cursor.execute(
-            "SELECT periods, UNIX_TIMESTAMP(fetched_at) AS fetched "
-            "FROM weather_forecasts "
-            "WHERE area_id = %s AND fetched_at > NOW() - INTERVAL 1 HOUR",
+            "SELECT grid_id, grid_x, grid_y, periods, "
+            "UNIX_TIMESTAMP(fetched_at) AS fetched, "
+            "fetched_at > NOW() - INTERVAL 1 HOUR AS fresh "
+            "FROM weather_forecasts WHERE area_id = %s",
             (area["id"],),
         )
         cached = cursor.fetchone()
 
-        if cached is None:
-            # 2. Not cached, or more than an hour old: ask weather.gov.
+        if cached is None or not cached["fresh"]:
+            # 2. Never fetched, or more than an hour old: ask weather.gov.
             try:
-                grid_id, grid_x, grid_y, periods, updated = _fetch_from_weather_gov(
-                    area["lat"], area["lng"]
-                )
+                if cached is None:
+                    grid_id, grid_x, grid_y = _find_grid(area["lat"], area["lng"])
+                else:
+                    # The grid square was saved last time: skip /points.
+                    grid_id, grid_x, grid_y = cached["grid_id"], cached["grid_x"], cached["grid_y"]
+                periods, updated = _fetch_forecast(grid_id, grid_x, grid_y)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 # OSError covers no connection, a bad URL, an error status and
                 # the 5-second timeout; ValueError, KeyError and TypeError
@@ -100,31 +115,33 @@ def area_forecast(area):
                 current_app.logger.warning(
                     "weather.gov failed for area %s: %s", area["id"], error
                 )
-                return None
+                if cached is None:
+                    return None
+                stale = True  # show the last saved forecast, with its time
+            else:
+                # 3. Save it. One row per area, so a second save replaces the
+                # first. fetched_at is set by hand on the update because MySQL
+                # only refreshes it automatically when another column changed.
+                cursor.execute(
+                    "INSERT INTO weather_forecasts "
+                    "(area_id, grid_id, grid_x, grid_y, periods, nws_updated_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "ON DUPLICATE KEY UPDATE grid_id = VALUES(grid_id), "
+                    "grid_x = VALUES(grid_x), grid_y = VALUES(grid_y), "
+                    "periods = VALUES(periods), nws_updated_at = VALUES(nws_updated_at), "
+                    "fetched_at = CURRENT_TIMESTAMP",
+                    (area["id"], grid_id, grid_x, grid_y, json.dumps(periods), updated),
+                )
+                conn.commit()
 
-            # 3. Save it. One row per area, so a second save replaces the
-            # first. fetched_at is set by hand on the update because MySQL
-            # only refreshes it automatically when another column changed.
-            cursor.execute(
-                "INSERT INTO weather_forecasts "
-                "(area_id, grid_id, grid_x, grid_y, periods, nws_updated_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s) "
-                "ON DUPLICATE KEY UPDATE grid_id = VALUES(grid_id), "
-                "grid_x = VALUES(grid_x), grid_y = VALUES(grid_y), "
-                "periods = VALUES(periods), nws_updated_at = VALUES(nws_updated_at), "
-                "fetched_at = CURRENT_TIMESTAMP",
-                (area["id"], grid_id, grid_x, grid_y, json.dumps(periods), updated),
-            )
-            conn.commit()
-
-            # Read the row back, so a fresh forecast and a cached one take the
-            # same path below.
-            cursor.execute(
-                "SELECT periods, UNIX_TIMESTAMP(fetched_at) AS fetched "
-                "FROM weather_forecasts WHERE area_id = %s",
-                (area["id"],),
-            )
-            cached = cursor.fetchone()
+                # Read the row back, so a fresh forecast and a cached one take
+                # the same path below.
+                cursor.execute(
+                    "SELECT periods, UNIX_TIMESTAMP(fetched_at) AS fetched "
+                    "FROM weather_forecasts WHERE area_id = %s",
+                    (area["id"],),
+                )
+                cached = cursor.fetchone()
     finally:
         conn.close()
 
@@ -139,7 +156,7 @@ def area_forecast(area):
     fetched = datetime.fromtimestamp(int(cached["fetched"]), GEORGIA_TIME)
     as_of = fetched.strftime("%I:%M %p, %b %d").lstrip("0")
 
-    return {"periods": periods[:PERIODS_SHOWN], "as_of": as_of}
+    return {"periods": periods[:PERIODS_SHOWN], "as_of": as_of, "stale": stale}
 
 
 # --- River conditions (Core C6) -----------------------------------------------
