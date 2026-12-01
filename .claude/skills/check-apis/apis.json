@@ -16,6 +16,14 @@
     {
       "name": "USGS Water Data latest reading",
       "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-02223000"
+    },
+    {
+      "name": "USGS Water Data flow gauges near an area (what C6 uses to find gauges)",
+      "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=json&bbox=-83.40,32.95,-83.05,33.20&parameter_code=00060&statistic_id=00011&limit=20"
+    },
+    {
+      "name": "USGS Water Data 7 days of flow and gage height",
+      "url": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&monitoring_location_id=USGS-02223000&parameter_code=00060,00065&time=P7D&limit=10000"
     }
   ]
 }

@@ -71,7 +71,7 @@ land, with each area's forecast and nearest river gauge on one page.
 - **External APIs:** neither needs a key, so there is no API environment
   variable — the app reads only `DATABASE_URL` and `FLASK_SECRET_KEY`.
   - **weather.gov** — `/points/{lat},{lon}` then `/gridpoints/{office}/{x},{y}/forecast`. Must send a `User-Agent` header. Cached in `weather_forecasts` for 1 hour.
-  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `monitoring-locations` (bbox), `latest-continuous`, `continuous?time=P7D`. Flow is parameter `00060`, gage height `00065`. Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
+  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `time-series-metadata` (bbox, `parameter_code=00060`) to find gauges that really measure flow, `monitoring-locations` (by id) for their names, `continuous?time=P7D` for 7 days of readings. Flow is parameter `00060`, gage height `00065`. (prd.md section 8 names `monitoring-locations` (bbox) for finding gauges, but most stations it returns do not measure flow; found while building C6, noted on #9.) Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
   - Check them with the `check-apis` skill.
 - **Rules for this project:**
   - Every route that changes data (save, edit a note, remove, log out) requires a signed-in user, is a `POST`, and filters by the signed-in `user_id` in its SQL.
