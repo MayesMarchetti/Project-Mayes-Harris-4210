@@ -1,0 +1,66 @@
+{#
+  Harris's panels on the area page: Save (Core C7), the forecast (C5), and
+  C6's river panel later. Mayes's templates/area.html includes this file, and
+  it can use everything area.html has, including `area` (area.id, area.lat,
+  area.lng).
+
+  saved_area() is in blueprints/saved.py: this member's save of this area, or
+  None. area_forecast() is in blueprints/conditions.py. It reads the cache or
+  calls weather.gov, and gives back None if there is no forecast to show.
+#}
+
+{# Save (Core C7) #}
+<section class="mt-4">
+    {% if session.get("user_id") %}
+        {% set saved = saved_area(area) %}
+        {% if saved %}
+            {# Already saved: no second Save button, so no second row #}
+            <p class="mb-1"><span class="badge bg-success">Saved</span> in <a href="{{ url_for('saved.my_areas') }}">My areas</a></p>
+            {% if saved.note %}<p class="small text-muted">Your note: {{ saved.note }}</p>{% endif %}
+        {% else %}
+            <form method="post" action="{{ url_for('saved.save') }}">
+                <input type="hidden" name="area_id" value="{{ area.id }}">
+                <label for="note" class="form-label">Save this area to My areas, with a note (optional)</label>
+                <textarea class="form-control mb-2" id="note" name="note" rows="2" maxlength="500"
+                          placeholder="Where to park, what you caught, when to go"></textarea>
+                <button type="submit" class="btn btn-success">Save</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p class="text-muted"><a href="{{ url_for('auth.login') }}">Log in</a> to save this area with your own note.</p>
+    {% endif %}
+</section>
+
+{# Forecast (Core C5) #}
+{% set forecast = area_forecast(area) %}
+
+<section class="mt-4">
+    <h2 class="h4">Forecast</h2>
+
+    {% if forecast %}
+        <div class="row g-2">
+            {% for period in forecast.periods %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold">{{ period.name }}</div>
+                        <div class="fs-4">{{ period.temperature }}&deg;{{ period.temperatureUnit }}</div>
+                        {# weather.gov leaves chance of rain empty (null) when there is none #}
+                        <div class="small">Rain: {{ period.probabilityOfPrecipitation.value or 0 }}%</div>
+                        <div class="small text-muted">{{ period.shortForecast }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="small text-muted mt-2">
+            {% if forecast.stale %}
+                weather.gov is not answering right now; this is the last forecast saved, from {{ forecast.as_of }}.
+            {% else %}
+                From the National Weather Service for this area's centre point, as of {{ forecast.as_of }}.
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="text-muted">Forecast unavailable right now. The rest of this page is still current.</p>
+    {% endif %}
+</section>
