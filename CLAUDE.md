@@ -44,7 +44,7 @@ land, with each area's forecast and nearest river gauge on one page.
     their agreement, on 2026-11-30 — see prd.md Scope changes).
   - **Harris Whiddon** (@whiddonharris-svg): `blueprints/saved.py`,
     `blueprints/conditions.py`, `templates/my_areas.html`,
-    `templates/_conditions.html`; tables `saved_areas`, `weather_forecasts`,
+    `templates/_conditions.html`; tables `saved_areas`, `trips`, `weather_forecasts`,
     `river_gauges`, `river_readings`; the weather.gov and USGS integrations.
     Core C5–C7.
   - **Shared** (reviewed PR only): `app.py`, `templates/base.html`,
@@ -65,6 +65,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). Replaces the `areas.activities` JSON column, which the map still reads until C1 is done
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
+  - `trips` — a member's trip log (N2): `trip_date`, one `activity_id`, a `note`; its own `id`, since one member logs many trips to one area (CASCADE from users and areas, RESTRICT from activities)
   - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)
   - `river_gauges` — USGS gauge cache with a spatial `location`; **no FK to areas** — the nearest gauge is found with `ST_Distance_Sphere`
   - `river_readings` — USGS hourly readings, UNIQUE (gauge_id, reading_time) (CASCADE from river_gauges)
