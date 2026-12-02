@@ -38,9 +38,10 @@
     </div>
     {% endfor %}
 {% else %}
+    {# .empty-state (style.css) shows <strong> as its heading line #}
     <div class="empty-state">
-        <p>You have not saved any areas yet.</p>
-        <p>Find one on the <a href="{{ url_for('index') }}">map</a>, open its area page, and press <strong>Save</strong>.</p>
+        <strong>You have not saved any areas yet.</strong>
+        <p>Find one on the <a href="{{ url_for('index') }}">map</a>, open its area page, and press Save.</p>
     </div>
 {% endif %}
 {% endblock %}
