@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Edit trip - Georgia Outdoors{% endblock %}
+
+{#
+  Edit one trip (N2, the Update in CRUD). blueprints/trips.py edit_trip()
+  sends `trip` (id, activity_id, trip_date, note, area_name), `area_id`,
+  `activities`, `today` and `max_note_length`.
+#}
+{% block content %}
+<p><a href="{{ url_for('areas.area_page', area_id=area_id) }}">&larr; Back to {{ trip.area_name }}</a></p>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Edit trip to {{ trip.area_name }}</h1>
+        <form method="post" action="{{ url_for('trips.edit_trip', trip_id=trip.id) }}">
+            <div class="mb-3">
+                <label for="trip-date" class="form-label">Date</label>
+                <input type="date" class="form-control" id="trip-date" name="trip_date"
+                       value="{{ trip.trip_date.isoformat() }}" max="{{ today }}" required>
+            </div>
+            <div class="mb-3">
+                <label for="trip-activity" class="form-label">Activity</label>
+                <select class="form-select" id="trip-activity" name="activity_id" required>
+                    {% for activity in activities %}
+                    <option value="{{ activity.id }}" {% if activity.id == trip.activity_id %}selected{% endif %}>{{ activity.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="trip-note" class="form-label">What happened</label>
+                <textarea class="form-control" id="trip-note" name="note" rows="3"
+                          maxlength="{{ max_note_length }}">{{ trip.note }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Save changes</button>
+            <a class="btn btn-link" href="{{ url_for('areas.area_page', area_id=area_id) }}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
