@@ -31,12 +31,25 @@ river flow in under two minutes, without opening any other website.
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
 | Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register / log in / log out); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 | <https://iscs2.gcsu.edu:7247/> |
-| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `templates/my_areas.html`, `templates/_conditions.html`; tables `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
+| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`; tables `saved_areas`, `trips`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N2 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
 The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
 both partners deploy the same commit of `main` to it. Shared files (`app.py`,
 `templates/base.html`, `database/schema.sql`, the documents) change only
 through a pull request the other partner reviews.
+
+### Pull requests that built each component
+
+| Partner | Pull request | What it built |
+|---|---|---|
+| Mayes | #21, #22 | Phase 1: the map on the class kit, the PRD, schema and diagram |
+| Mayes | #25 | Scope changes: N8 pins added; C4 moved to Mayes |
+| Mayes, with Harris | #26 | C4 Accounts (Harris's first version merged in, `baffd2f`) |
+| Mayes | #27 | C3 Area page at `/areas/<id>` |
+| Harris | #28 | C5 Forecast panel from weather.gov, cached in `weather_forecasts` |
+| Harris | #29 | C7 Saved areas with notes at `/my-areas` |
+| Harris | #30 | C6 River panel and 7-day flow chart from USGS |
+| Harris | #31 | N2 Trip log, full CRUD on the new `trips` table |
 
 ## Project documents
 
@@ -84,7 +97,7 @@ API (weather.gov, USGS Water Data) needs a key, so there is no API variable.
 
 | Variable | What it is for | Where to get it |
 |---|---|---|
-| `DATABASE_URL` | The MySQL connection string. On the server, the class database. Locally, optionally a MySQL server on your own computer (the data pipeline needs one) | Each partner creates a database for their own app on iscs2 and sets this from `mysql:url` with the output hidden (Module 5) |
+| `DATABASE_URL` | The MySQL connection string. On the server, the class database. Locally, optionally a MySQL server on your own computer (the data pipeline needs one) | On the server: the team's one database, `martin_marchetti_project` (created under Mayes's account, shared with Harris), set on `martin-marchetti-project` from `mysql:url` with the output hidden (Module 5). Locally: leave it empty, or point it at your own MySQL for the pipeline |
 | `FLASK_SECRET_KEY` | Signs session cookies, so logins survive a restart | Generate one; never reuse it between apps |
 
 ## Tech stack
