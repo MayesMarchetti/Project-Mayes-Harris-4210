@@ -21,19 +21,18 @@ which calls trip_log(area) below - the same pattern as saved_area().
 """
 
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 from mysql.connector import IntegrityError
 
 from blueprints.auth import login_required
+from blueprints.conditions import GEORGIA_TIME  # one definition of "Georgia time" for the app
 from database import get_connection
 
 trips_bp = Blueprint("trips", __name__)
 
 MAX_NOTE_LENGTH = 1000  # trips.note is VARCHAR(1000)
 EARLIEST_TRIP = date(1950, 1, 1)
-GEORGIA_TIME = ZoneInfo("America/New_York")
 NO_SUCH_ROW = 1452  # MySQL: a foreign key pointed at an area or activity that does not exist
 
 
