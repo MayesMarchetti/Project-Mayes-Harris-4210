@@ -1,15 +1,8 @@
 -- Starting rows. Load database/schema.sql first.
 --
--- The cities insert is safe to run more than once (ON DUPLICATE KEY UPDATE).
--- The examples insert is not: clear that table first if you re-run this file.
+-- The whole file is safe to run more than once (ON DUPLICATE KEY UPDATE).
 -- The `areas` and `area_activities` tables are not seeded here;
 -- pipeline/build_db.py fills them. The activities insert is safe to re-run.
-
--- The kit's rows for the examples table. Remove them with the table.
-INSERT INTO examples (name, description) VALUES
-    ('First example', 'Every row on the Examples page came from this table.'),
-    ('Second example', 'Edit or delete these once you can see them working.'),
-    ('Third example', 'Then replace the whole table with one of your own.');
 
 -- Major Georgia cities. Coordinates are written longitude-first and loaded
 -- with 'axis-order=long-lat' so MySQL stores them correctly (see schema.sql).
