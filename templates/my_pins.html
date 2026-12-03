@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}My pins - Georgia Outdoors{% endblock %}
+
+{#
+  My pins (Nice-to-have N8). blueprints/pins.py my_pins() sends `pins`: one
+  row per pin with id, lat, lng, description and created_at, newest first,
+  for the list; and `map_pins`, the same pins as plain values for the map.
+  The map uses Leaflet, the same version as Mayes's map (templates/index.html),
+  but it is this page's own map: Mayes's map files are not touched.
+#}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-2">My pins</h1>
+<p class="text-muted">Click a spot on the map to drop a pin and say what happened there. Only you can see your pins.</p>
+
+<div id="pin-map" class="mb-3 border rounded" style="height: 420px;"></div>
+
+{# Create: the map click fills in lat and lng; the button stays off until it does #}
+<form method="post" action="{{ url_for('pins.add_pin') }}" class="mb-4">
+    <input type="hidden" name="lat" id="pin-lat">
+    <input type="hidden" name="lng" id="pin-lng">
+    <label for="pin-description" class="form-label">
+        <span id="pin-spot">No spot chosen yet: click the map.</span>
+    </label>
+    <textarea class="form-control mb-2" id="pin-description" name="description" rows="2" required
+              maxlength="{{ max_description_length }}" placeholder="4 bass at the bend below the dam"></textarea>
+    <button type="submit" class="btn btn-success" id="pin-save" disabled>Save pin</button>
+</form>
+
+{# Read, with Update and Delete for each pin #}
+{% if pins %}
+    {% for pin in pins %}
+    <div class="card mb-3" id="pin-{{ pin.id }}">
+        <div class="card-body">
+            <p class="small text-muted mb-2">
+                Dropped {{ pin.created_at.strftime('%b %d, %Y') }} · {{ "%.4f"|format(pin.lat) }}, {{ "%.4f"|format(pin.lng) }}
+            </p>
+            <form method="post" action="{{ url_for('pins.edit_pin', pin_id=pin.id) }}" class="mb-2">
+                <label for="desc-{{ pin.id }}" class="form-label small">Description</label>
+                <textarea class="form-control mb-2" id="desc-{{ pin.id }}" name="description" rows="2" required
+                          maxlength="{{ max_description_length }}">{{ pin.description }}</textarea>
+                <button type="submit" class="btn btn-sm btn-success">Save description</button>
+            </form>
+            <form method="post" action="{{ url_for('pins.delete_pin', pin_id=pin.id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete pin</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    {# .empty-state (style.css) shows <strong> as its heading line #}
+    <div class="empty-state">
+        <strong>You have not dropped any pins yet.</strong>
+        <p>Click a spot on the map above, describe it, and press Save pin.</p>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // map_pins comes from pins.py; tojson turns it into a JavaScript array safely.
+    const pins = {{ map_pins | tojson }};
+
+    // The whole of Georgia to start with, as on the main map.
+    const map = L.map("pin-map").setView([32.7, -83.4], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    // Each saved pin, with its description and date in the popup. The popup is
+    // built with textContent, so a description can never run as HTML.
+    pins.forEach((pin) => {
+        const box = document.createElement("div");
+        const text = document.createElement("div");
+        text.textContent = pin.description;
+        const when = document.createElement("div");
+        when.className = "small text-muted";
+        when.textContent = "Dropped " + pin.date;
+        box.append(text, when);
+        L.marker([pin.lat, pin.lng]).addTo(map).bindPopup(box);
+    });
+    if (pins.length > 0) {
+        map.fitBounds(pins.map((p) => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 12 });
+    }
+
+    // Clicking the map chooses the spot for a new pin.
+    let newPin = null;
+    map.on("click", (event) => {
+        const { lat, lng } = event.latlng;
+        document.getElementById("pin-lat").value = lat.toFixed(6);
+        document.getElementById("pin-lng").value = lng.toFixed(6);
+        document.getElementById("pin-spot").textContent =
+            "New pin at " + lat.toFixed(4) + ", " + lng.toFixed(4) + ": what happened here?";
+        document.getElementById("pin-save").disabled = false;
+        if (newPin) newPin.setLatLng(event.latlng);
+        else newPin = L.marker(event.latlng, { opacity: 0.6 }).addTo(map);
+        document.getElementById("pin-description").focus();
+    });
+</script>
+{% endblock %}

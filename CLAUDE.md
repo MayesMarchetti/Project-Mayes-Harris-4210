@@ -43,10 +43,12 @@ land, with each area's forecast and nearest river gauge on one page.
     `area_activities`, `users`. Core C1–C4 (C4 taken over from Harris, with
     their agreement, on 2026-11-30 — see prd.md Scope changes).
   - **Harris Whiddon** (@whiddonharris-svg): `blueprints/saved.py`,
-    `blueprints/conditions.py`, `templates/my_areas.html`,
-    `templates/_conditions.html`; tables `saved_areas`, `trips`, `weather_forecasts`,
-    `river_gauges`, `river_readings`; the weather.gov and USGS integrations.
-    Core C5–C7.
+    `blueprints/conditions.py`, `blueprints/trips.py`, `blueprints/pins.py`,
+    `templates/my_areas.html`, `templates/_conditions.html`,
+    `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`,
+    `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`; the
+    weather.gov and USGS integrations. Core C5–C7, Nice-to-have N2 and N8 (N8
+    taken over from Mayes on 2026-12-03 — see prd.md Scope changes).
   - **Shared** (reviewed PR only): `app.py`, `templates/base.html`,
     `database/schema.sql`, `database/schema.md`, `prd.md`, this file,
     `README.md`.
@@ -65,6 +67,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
+  - `pins` — a member's private map pins (N8): `location` POINT SRID 4326 (SPATIAL index), `description` (CASCADE from users)
   - `trips` — a member's trip log (N2): `trip_date`, one `activity_id`, a `note`; its own `id`, since one member logs many trips to one area (CASCADE from users and areas, RESTRICT from activities)
   - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)
   - `river_gauges` — USGS gauge cache with a spatial `location`; **no FK to areas** — the nearest gauge is found with `ST_Distance_Sphere`
@@ -221,7 +224,7 @@ That is the single most common problem in this project. Check it first.
 | `requirements.txt` | The packages this app needs |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. **Do not change these** |
 | `.env.example` | Every environment variable the app reads, by name, with no values |
-| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`, `trips.py`. The kit's `examples.py` was removed (#13) |
+| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`, `trips.py`, `pins.py`. The kit's `examples.py` was removed (#13) |
 | `prd.md` | The problem, who has it, the Core and Nice-to-have scope with each feature's **Done when**, the APIs, and who owns what. **Locked after Phase 1** |
 | `database/schema.sql`, `database/seed_data.sql` | The tables and the starting rows |
 | `database/schema.md` | Why the schema is the shape it is, and a change log. Changes with `schema.sql` |
