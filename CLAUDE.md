@@ -42,7 +42,11 @@ land, with each area's forecast and nearest river gauge on one page.
     `templates/auth/`; tables `areas`, `cities`, `activities`,
     `area_activities`, `users`. Core C1–C4 (C4 taken over from Harris, with
     their agreement, on 2026-11-30 — see prd.md Scope changes) and
-    Nice-to-have N4 (map filters by agency and minimum size, #17).
+    Nice-to-have N3 (mini-map on the area page, #16) and N4 (map filters
+    by agency and minimum size, #17). N3's `area_gauge_point()` in
+    `areas.py` only reads Harris's `river_gauges` and uses Harris's
+    `GAUGE_RADIUS_MILES`; it is called from `area.html`'s scripts block so
+    it runs after `_conditions.html`.
   - **Harris Whiddon** (@whiddonharris-svg): `blueprints/saved.py`,
     `blueprints/conditions.py`, `blueprints/trips.py`, `blueprints/pins.py`,
     `templates/my_areas.html`, `templates/_conditions.html`,
