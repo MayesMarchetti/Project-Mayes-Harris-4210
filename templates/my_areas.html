@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}My areas - Georgia Outdoors{% endblock %}
+
+{#
+  My areas (Core C7). blueprints/saved.py my_areas() sends `saved`: one row
+  per saved area, with area_id, name, county, agency, note and saved_at.
+  Every button here is a POST form, because each one changes data.
+#}
+{% block content %}
+<h1 class="mb-3">My areas</h1>
+
+{% if saved %}
+    {% for row in saved %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 mb-1">
+                <a href="{{ url_for('areas.area_page', area_id=row.area_id) }}">{{ row.name }}</a>
+            </h2>
+            <p class="small text-muted mb-2">
+                {% if row.county %}{{ row.county }}{% endif %}{% if row.county and row.agency %} · {% endif %}{% if row.agency %}{{ row.agency }}{% endif %}
+                · Saved {{ row.saved_at.strftime('%b %d, %Y') }}
+            </p>
+
+            {# Update: the note #}
+            <form method="post" action="{{ url_for('saved.edit_note', area_id=row.area_id) }}" class="mb-2">
+                <label for="note-{{ row.area_id }}" class="form-label small">Your note</label>
+                <textarea class="form-control mb-2" id="note-{{ row.area_id }}" name="note" rows="2"
+                          maxlength="{{ max_note_length }}" placeholder="Where to park, what you caught, when to go">{{ row.note }}</textarea>
+                <button type="submit" class="btn btn-sm btn-success">Save note</button>
+            </form>
+
+            {# Delete: takes it off this list only; the area stays on the map #}
+            <form method="post" action="{{ url_for('saved.remove', area_id=row.area_id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Remove from My areas</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    {# .empty-state (style.css) shows <strong> as its heading line #}
+    <div class="empty-state">
+        <strong>You have not saved any areas yet.</strong>
+        <p>Find one on the <a href="{{ url_for('index') }}">map</a>, open its area page, and press Save.</p>
+    </div>
+{% endif %}
+{% endblock %}

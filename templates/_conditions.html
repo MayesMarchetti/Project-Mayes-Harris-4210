@@ -1,11 +1,37 @@
 {#
-  Harris's panels on the area page (Core C5; C6's river panel goes here later).
-  Mayes's templates/area.html includes this file, and it can use everything
-  area.html has, including `area` (area.id, area.lat, area.lng).
+  Harris's panels on the area page: Save (Core C7), the forecast (C5), and
+  C6's river panel later. Mayes's templates/area.html includes this file, and
+  it can use everything area.html has, including `area` (area.id, area.lat,
+  area.lng).
 
-  area_forecast() is in blueprints/conditions.py. It reads the cache or calls
-  weather.gov, and gives back None if there is no forecast to show.
+  saved_area() is in blueprints/saved.py: this member's save of this area, or
+  None. area_forecast() is in blueprints/conditions.py. It reads the cache or
+  calls weather.gov, and gives back None if there is no forecast to show.
 #}
+
+{# Save (Core C7) #}
+<section class="mt-4">
+    {% if session.get("user_id") %}
+        {% set saved = saved_area(area) %}
+        {% if saved %}
+            {# Already saved: no second Save button, so no second row #}
+            <p class="mb-1"><span class="badge bg-success">Saved</span> in <a href="{{ url_for('saved.my_areas') }}">My areas</a></p>
+            {% if saved.note %}<p class="small text-muted">Your note: {{ saved.note }}</p>{% endif %}
+        {% else %}
+            <form method="post" action="{{ url_for('saved.save') }}">
+                <input type="hidden" name="area_id" value="{{ area.id }}">
+                <label for="note" class="form-label">Save this area to My areas, with a note (optional)</label>
+                <textarea class="form-control mb-2" id="note" name="note" rows="2" maxlength="500"
+                          placeholder="Where to park, what you caught, when to go"></textarea>
+                <button type="submit" class="btn btn-success">Save</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p class="text-muted"><a href="{{ url_for('auth.login') }}">Log in</a> to save this area with your own note.</p>
+    {% endif %}
+</section>
+
+{# Forecast (Core C5) #}
 {% set forecast = area_forecast(area) %}
 
 <section class="mt-4">
