@@ -62,7 +62,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `areas` — one public area, with `boundary` and `centroid` (SRID 4326). Filled by `pipeline/`, matched on `source_key`
   - `cities` — search starting points; `users.home_city_id` → here (SET NULL)
   - `activities` — hunting, fishing, hiking (seeded in `seed_data.sql`)
-  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). Replaces the `areas.activities` JSON column, which the map still reads until C1 is done
+  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
   - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)

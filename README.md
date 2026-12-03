@@ -72,7 +72,7 @@ today; everything else is planned for Modules 7–8 and tracked in the
 
 | # | Feature | Owner | Status |
 |---|---|---|---|
-| C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Data is live (391 areas); the move from the JSON column to `area_activities` is to do |
+| C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Built and checked on the live site (391 areas, tags read from `area_activities`); in review |
 | C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built; acceptance checks still to run |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Built and checked on the live site; in review (#27) |
 | C4 | Accounts: register, log in, log out; members-only `/account` page | Mayes (from Harris, 2026-11-30) | Done, checked on the live site (#26) |
