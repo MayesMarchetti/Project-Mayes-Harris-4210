@@ -56,7 +56,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - C1 Statewide public-lands data on the live site, tagged through `area_activities` (Mayes)
   - C2 Search by city, radius and activity on the map (Mayes)
   - C3 Area page at `/areas/<id>` (Mayes)
-  - C4 Accounts: register, log in, log out (Mayes; was Harris until 2026-11-30)
+  - C4 Accounts: register, log in, log out; on `/account`, change home city and delete the account, so `users` has full CRUD (Mayes; was Harris until 2026-11-30)
   - C5 Forecast panel on the area page, from weather.gov (Harris)
   - C6 River panel and 7-day flow chart on the area page, from USGS (Harris)
   - C7 Saved areas with notes at `/my-areas` (Harris)
