@@ -9,7 +9,7 @@ this file.
 
 ## The floor (Phase 1)
 
-- [x] At least **6 related tables**, designed for this problem — nine
+- [x] At least **6 related tables**, designed for this problem — ten (nine in Phase 1, plus `trips` for N2)
 - [x] A **users** table — `users`
 - [x] At least **3 tables carrying the actual subject** — `areas`, `activities`, `cities`
 - [x] At least **1 junction table** — `area_activities` (areas ↔ activities) and `saved_areas` (users ↔ areas)
@@ -21,12 +21,13 @@ this file.
 
 | Table | What one row is | Owner | Related to |
 |---|---|---|---|
-| `areas` | One public area in Georgia — a WMA, national forest tract, state park, Corps lake parcel — with its simplified boundary, centre point, agency, county, acres and description. Filled by the pipeline from PAD-US and Georgia DNR data | Mayes | Has many `area_activities`, `saved_areas`; has one `weather_forecasts` |
+| `areas` | One public area in Georgia — a WMA, national forest tract, state park, Corps lake parcel — with its simplified boundary, centre point, agency, county, acres and description. Filled by the pipeline from PAD-US and Georgia DNR data | Mayes | Has many `area_activities`, `saved_areas`, `trips`; has one `weather_forecasts` |
 | `cities` | One Georgia city a search can start from, with its location | Mayes | Is the home city of many `users` |
-| `activities` | One of the three things a person can do on public land: hunting, fishing, hiking | Mayes | Has many `area_activities` |
+| `activities` | One of the three things a person can do on public land: hunting, fishing, hiking | Mayes | Has many `area_activities` and `trips` |
 | `area_activities` | **Junction.** "This area allows this activity", with the pipeline rule that decided it and how sure we are | Mayes | Belongs to one `areas` and one `activities` |
-| `users` | One member who can sign in: email, password hash, and an optional home city | Mayes (from Harris, 2026-11-30) | Has many `saved_areas`; belongs to one `cities` (optional) |
+| `users` | One member who can sign in: email, password hash, and an optional home city | Mayes (from Harris, 2026-11-30) | Has many `saved_areas` and `trips`; belongs to one `cities` (optional) |
 | `saved_areas` | **Junction.** "This member saved this area", with their own note | Harris | Belongs to one `users` and one `areas` |
+| `trips` | One trip a member logged to an area: the day, the one activity, and their notes (Nice-to-have N2) | Harris | Belongs to one `users`, one `areas` and one `activities` |
 | `weather_forecasts` | **API cache.** The latest weather.gov forecast for one area's centre point | Harris | Belongs to one `areas` (one-to-one) |
 | `river_gauges` | **API cache.** One USGS stream gauge: its id, name and location | Harris | Has many `river_readings`; linked to areas by distance, not a key |
 | `river_readings` | **API cache.** One hourly reading of one gauge: flow and gage height | Harris | Belongs to one `river_gauges` |
@@ -40,6 +41,9 @@ this file.
 | `users.home_city_id` | `cities.id` | **SET NULL** | If a city is removed from the dropdown, the member keeps their account; the map just opens statewide |
 | `saved_areas.user_id` | `users.id` | **CASCADE** | A member's saved list is theirs. When the account goes, so does the list |
 | `saved_areas.area_id` | `areas.id` | **CASCADE** | A save of an area that no longer exists would show a broken row on My areas |
+| `trips.user_id` | `users.id` | **CASCADE** | A member's trip log is theirs, like their saved list. When the account goes, so do its trips |
+| `trips.area_id` | `areas.id` | **CASCADE** | A trip to an area that no longer exists has no name, map or page to show it against. The pipeline matches areas on `source_key` and updates them, so this only fires if an area truly leaves the data |
+| `trips.activity_id` | `activities.id` | **RESTRICT** | As with `area_activities`: deleting "fishing" must not silently empty every member's fishing trips |
 | `weather_forecasts.area_id` | `areas.id` | **CASCADE** | A cached forecast for a deleted area is never shown again |
 | `river_readings.gauge_id` | `river_gauges.id` | **CASCADE** | Readings without their gauge have no name or location to show |
 
@@ -74,6 +78,12 @@ by many members. The junction carries the member's **`note`** ("park at the
 north gate, deer sign along the creek") and when they saved it — the two
 things a Google Maps pin does not hold.
 
+**`trips` is not a junction**, though it also links a member to an area.
+`saved_areas` is one fact per pair ("I saved Cedar Creek"), so the pair is
+its key. A trip happens again and again — three fishing trips to Cedar Creek
+are three rows — so `trips` has its own `id`, and `(user_id, area_id,
+trip_date)` is an index for reading the history, not a key.
+
 ## Business rules enforced by the database
 
 | Rule, in the problem's words | Constraint |
@@ -85,6 +95,11 @@ things a Google Maps pin does not hold.
 | A re-import updates an area instead of duplicating it | `UNIQUE (source_key)` on `areas` |
 | A gauge has one reading per time, so a re-fetch updates rather than doubling the chart | `UNIQUE (gauge_id, reading_time)` on `river_readings` |
 | A saved area with no note shows an empty note, not "None" | `note ... NOT NULL DEFAULT ''` on `saved_areas` |
+| A trip is for one activity, and only one the site knows (no "fihsing") | `activity_id TINYINT UNSIGNED NOT NULL` with a foreign key to `activities` on `trips` (the same type as `activities.id`, which MySQL requires for a foreign key) |
+| Every trip has the day it happened | `trip_date DATE NOT NULL` on `trips` |
+
+A trip date in the future is refused by the app (`blueprints/trips.py`), not the
+database: MySQL does not allow `CURDATE()` inside a `CHECK` constraint.
 
 There is deliberately **no** `CHECK (flow_cfs >= 0)`: Georgia's tidal gauges
 on the lower Savannah and Altamaha rivers report negative flow when the tide
@@ -113,4 +128,5 @@ same commit.
 | 2026-10-28 | Initial tables: `areas` (spatial boundary + centroid, activities JSON, description) and `cities` (spatial point); city rows moved to `seed_data.sql` | The Georgia Outdoors map needs public-land boundaries and a city list in MySQL; the kit's layout puts tables in `schema.sql` and starting rows in `seed_data.sql` |
 | 2026-11-04 | Phase 1 design: added `activities`, `area_activities`, `users`, `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`; seeded `activities`. `areas.activities` JSON marked for removal | Phase 1: the problem needs accounts with saved areas (C4, C7), forecasts and river readings cached from weather.gov and USGS (C5, C6), and activity tags that can be joined and explained (C1) |
 | 2026-11-30 | Dropped `areas.activities`, `areas.activity_confidence` and `areas.activity_rules`. `area_activities` is now the only record of which activities an area allows: the map routes and `pipeline/build_db.py` read and write it. The live database was filled once from the old JSON column before the drop | Core C1: tags can now be joined, filtered with an index and explained by their `rule`, and a misspelt activity is impossible because `activity_id` is a foreign key |
+| 2026-12-02 | Added `trips` (Nice-to-have N2, #15): a member's trip log against an area, with `trip_date`, one `activity_id` and a `note`; CASCADE from `users` and `areas`, RESTRICT from `activities`. Diagram updated. `activity_id` is `TINYINT UNSIGNED` to match `activities.id` (first drafted as `INT`, which MySQL refuses for a foreign key; caught in review on #31 before the table was created) | Phase 2 requires full create, read, update and delete on three of our own tables; `saved_areas` (C7) is one, and the trip log is a second that the PRD already plans. It also records what a saved-area note cannot: each trip, dated, with what you did |
 | 2026-12-02 | Removed the kit's `examples` table and its seed rows (#13). It was never in the diagram, so the diagram is unchanged | It was the kit's demo, not part of Georgia Outdoors; the Examples page and blueprint came out in the same commit |

@@ -82,7 +82,8 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Done, checked on the live site (#28) |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | Done, checked on the live site (#30) |
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
-| N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
+| N1, N3–N7 | "Good to go" badge, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
+| N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Built (`blueprints/trips.py`, `templates/trip_edit.html`, panel in `_conditions.html`); in review. Full CRUD for Phase 2 |
 | N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Harris | Nice-to-have; in review (#41) |
 
 ## Problem walkthrough

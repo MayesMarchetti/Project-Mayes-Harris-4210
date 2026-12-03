@@ -121,6 +121,30 @@ CREATE TABLE IF NOT EXISTS saved_areas (
         REFERENCES areas (id) ON DELETE CASCADE
 );
 
+-- A member's trip log (Nice-to-have N2): one row per trip a member records
+-- against an area - the day they went, the one activity, and their notes.
+-- Not a junction like saved_areas: one member can log many trips to the same
+-- area, so each trip has its own id.
+CREATE TABLE IF NOT EXISTS trips (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT NOT NULL,
+    area_id      INT NOT NULL,
+    activity_id  TINYINT UNSIGNED NOT NULL,     -- hunting, fishing or hiking; same type as activities.id
+    trip_date    DATE NOT NULL,                 -- the day of the trip, not when it was typed
+    note         VARCHAR(1000) NOT NULL DEFAULT '',
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    -- One member's history for one area, newest first, comes straight off this index.
+    INDEX ix_trips_user_area_date (user_id, area_id, trip_date),
+    INDEX ix_trips_area (area_id),
+    CONSTRAINT fk_trips_user FOREIGN KEY (user_id)
+        REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_trips_area FOREIGN KEY (area_id)
+        REFERENCES areas (id) ON DELETE CASCADE,
+    CONSTRAINT fk_trips_activity FOREIGN KEY (activity_id)
+        REFERENCES activities (id) ON DELETE RESTRICT
+);
+
 -- API CACHE (weather.gov): the latest forecast for each area's centroid
 -- (Core C5). Reused for 1 hour, then fetched again.
 CREATE TABLE IF NOT EXISTS weather_forecasts (
