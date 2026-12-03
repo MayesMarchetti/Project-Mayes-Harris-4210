@@ -4,18 +4,6 @@
 -- Load this file first, then database/seed_data.sql. Safe to re-run: every
 -- table uses IF NOT EXISTS. Needs MySQL 8.0.19 or newer (SRID columns,
 -- JSON_OVERLAPS, and the INSERT ... AS alias used by the seed file and pipeline).
---
--- The `examples` table is the kit's, so the skeleton deploys and the Examples
--- page works on day one. Remove it (with blueprints/examples.py,
--- templates/examples.html, the two examples_bp lines in app.py and the
--- Examples link in base.html) once your first real table works.
-
-CREATE TABLE IF NOT EXISTS examples (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL,
-    description TEXT,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
 -- --------------------------------------------------------------------------
 -- AXIS ORDER: read this before writing spatial SQL.
@@ -43,12 +31,7 @@ CREATE TABLE IF NOT EXISTS areas (
     acres                DECIMAL(12,2),
     centroid             POINT NOT NULL SRID 4326,          -- always inside the boundary
     boundary             MULTIPOLYGON NOT NULL SRID 4326,   -- simplified for the web map
-    -- activities JSON is the map's current source of truth. It is being replaced
-    -- by the area_activities junction table below (Core C1); it is dropped once
-    -- blueprints/areas.py and the pipeline read and write area_activities.
-    activities           JSON,                    -- e.g. ["hunting", "fishing"]
-    activity_confidence  VARCHAR(20),             -- "likely" for rule-based tags
-    activity_rules       JSON,                    -- which rule tagged each activity
+    -- Which activities an area allows is in area_activities, below (Core C1).
     description          TEXT,
     -- 'manual' means a person wrote the description; the pipeline never overwrites it.
     description_source   ENUM('template','manual') NOT NULL DEFAULT 'template',

@@ -4,7 +4,7 @@ Two things here are worth reading before you change them.
 
 **The database is optional.** `is_configured()` is how the app knows whether a
 connection string exists. Module 3 has no database and does not need one - the
-site runs fine without it, and the Examples page politely says so. Module 4 is
+site runs fine without it, and the database pages politely say so. Module 4 is
 when you are given one.
 
 **A failure raises.** It does not return None and it does not print a warning
@@ -54,7 +54,7 @@ def get_connection():
         conn = get_connection()
         try:
             cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT * FROM examples")
+            cursor.execute("SELECT * FROM cities")
             rows = cursor.fetchall()
         finally:
             conn.close()

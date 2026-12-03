@@ -43,7 +43,7 @@ app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 # Does a database connection string exist? Nothing connects here; this only
-# asks. The Examples page uses it to explain itself when there is no database.
+# asks. /healthz reports it, so you can see whether the app picked up DATABASE_URL.
 app.config["DATABASE_CONFIGURED"] = is_configured()
 
 
@@ -71,18 +71,16 @@ def healthz():
 
 # --- Blueprints -------------------------------------------------------------
 # A blueprint is a group of related pages kept in its own file. Register each
-# one here. You will add your own in Module 4 and remove the examples one.
+# one here.
 from blueprints.areas import areas_bp  # noqa: E402
 from blueprints.auth import auth_bp  # noqa: E402
 from blueprints.conditions import conditions_bp  # noqa: E402
-from blueprints.examples import examples_bp  # noqa: E402
 from blueprints.saved import saved_bp  # noqa: E402
 from blueprints.trips import trips_bp  # noqa: E402
 
 app.register_blueprint(areas_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(conditions_bp)
-app.register_blueprint(examples_bp)
 app.register_blueprint(saved_bp)
 app.register_blueprint(trips_bp)
 

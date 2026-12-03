@@ -14,13 +14,24 @@ It also has one HTML page (Core C3):
 
     GET /areas/<id>                    the area page, templates/area.html
 
-Same shape as blueprints/examples.py: a new connection per request, closed in
+Same shape as every blueprint here: a new connection per request, closed in
 a finally block, %s placeholders, and every query written out in full.
 
 About coordinates: MySQL stores SRID 4326 as latitude-then-longitude, while
 GeoJSON is longitude-then-latitude. So locations come out through
 ST_Latitude/ST_Longitude and ST_AsGeoJSON, and the bbox goes in through
 ST_GeomFromGeoJSON, never as hand-written WKT.
+
+About activities (Core C1): an area's tags live in the area_activities junction
+table. Every query below gets them the same two ways:
+
+  * to SHOW them, a subquery collects the slugs into a JSON list -
+      (SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa
+       JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id)
+    so the JavaScript still receives "activities": ["hunting", "fishing"].
+  * to FILTER by them, EXISTS keeps an area if at least one of its tags is in
+    the chosen list - FIND_IN_SET(ac.slug, 'hunting,fishing'). The list was
+    already checked against ACTIVITIES, and it is still passed as a %s value.
 """
 
 import json
@@ -96,7 +107,7 @@ def clean_row(row):
     for key, value in row.items():
         if isinstance(value, (bytes, bytearray)):
             value = value.decode("utf-8")
-        if key in ("activities", "activity_rules", "sources", "boundary", "geojson") and isinstance(value, str):
+        if key in ("activities", "sources", "boundary", "geojson") and isinstance(value, str):
             value = json.loads(value)
         elif isinstance(value, Decimal):
             value = float(value)
@@ -137,13 +148,16 @@ def list_areas():
         if city_id is None:
             # Statewide: every area offering at least one of the chosen activities.
             cursor.execute(
-                "SELECT id, name, land_type, agency, county, acres, activities, url, "
-                "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
+                "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, a.url, "
+                "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
+                "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
+                "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
                 "NULL AS distance_mi "
-                "FROM areas "
-                "WHERE JSON_OVERLAPS(activities, CAST(%s AS JSON)) "
-                "ORDER BY name",
-                (json.dumps(activities),),
+                "FROM areas a "
+                "WHERE EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
+                "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
+                "ORDER BY a.name",
+                (",".join(activities),),
             )
         else:
             cursor.execute("SELECT id FROM cities WHERE id = %s", (city_id,))
@@ -152,14 +166,17 @@ def list_areas():
             # Near a city: ST_Distance_Sphere measures in meters along the
             # Earth's surface, from each area's center to the city.
             cursor.execute(
-                "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, a.activities, a.url, "
+                "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, a.url, "
+                "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
+                "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
                 "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
                 "ST_Distance_Sphere(a.centroid, c.location) / %s AS distance_mi "
                 "FROM areas a JOIN cities c ON c.id = %s "
-                "WHERE JSON_OVERLAPS(a.activities, CAST(%s AS JSON)) "
-                "AND ST_Distance_Sphere(a.centroid, c.location) <= %s "
+                "WHERE ST_Distance_Sphere(a.centroid, c.location) <= %s "
+                "AND EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
+                "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
                 "ORDER BY distance_mi",
-                (METERS_PER_MILE, city_id, json.dumps(activities), radius * METERS_PER_MILE),
+                (METERS_PER_MILE, city_id, radius * METERS_PER_MILE, ",".join(activities)),
             )
         rows = cursor.fetchall()
     finally:
@@ -186,13 +203,16 @@ def areas_geojson():
         # MBRIntersects can use the SPATIAL INDEX on boundary, so only areas
         # near the visible map are read. Largest first, so small ones draw on top.
         cursor.execute(
-            "SELECT id, name, land_type, activities, ST_AsGeoJSON(boundary, %s) AS geojson "
-            "FROM areas "
-            "WHERE MBRIntersects(boundary, ST_GeomFromGeoJSON(%s, 1, 4326)) "
-            "AND JSON_OVERLAPS(activities, CAST(%s AS JSON)) "
-            "ORDER BY acres DESC "
+            "SELECT a.id, a.name, a.land_type, ST_AsGeoJSON(a.boundary, %s) AS geojson, "
+            "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
+            "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities "
+            "FROM areas a "
+            "WHERE MBRIntersects(a.boundary, ST_GeomFromGeoJSON(%s, 1, 4326)) "
+            "AND EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
+            "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
+            "ORDER BY a.acres DESC "
             "LIMIT %s",
-            (GEOJSON_DECIMALS, json.dumps(bbox), json.dumps(activities), MAX_POLYGONS + 1),
+            (GEOJSON_DECIMALS, json.dumps(bbox), ",".join(activities), MAX_POLYGONS + 1),
         )
         rows = cursor.fetchall()
     finally:
@@ -217,12 +237,13 @@ def area_detail(area_id):
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id, source_key, name, land_type, agency, county, acres, "
-            "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
-            "ST_AsGeoJSON(boundary, %s) AS boundary, "
-            "activities, activity_confidence, activity_rules, "
-            "description, description_source, url, phone, sources, last_updated "
-            "FROM areas WHERE id = %s",
+            "SELECT a.id, a.source_key, a.name, a.land_type, a.agency, a.county, a.acres, "
+            "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
+            "ST_AsGeoJSON(a.boundary, %s) AS boundary, "
+            "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
+            "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
+            "a.description, a.description_source, a.url, a.phone, a.sources, a.last_updated "
+            "FROM areas a WHERE a.id = %s",
             (GEOJSON_DECIMALS, area_id),
         )
         row = cursor.fetchone()
@@ -245,10 +266,12 @@ def area_page(area_id):
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id, name, land_type, agency, county, acres, "
-            "ST_Latitude(centroid) AS lat, ST_Longitude(centroid) AS lng, "
-            "activities, description, url, phone "
-            "FROM areas WHERE id = %s",
+            "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, "
+            "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
+            "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
+            "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
+            "a.description, a.url, a.phone "
+            "FROM areas a WHERE a.id = %s",
             (area_id,),
         )
         row = cursor.fetchone()

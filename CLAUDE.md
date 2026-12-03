@@ -62,7 +62,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `areas` — one public area, with `boundary` and `centroid` (SRID 4326). Filled by `pipeline/`, matched on `source_key`
   - `cities` — search starting points; `users.home_city_id` → here (SET NULL)
   - `activities` — hunting, fishing, hiking (seeded in `seed_data.sql`)
-  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). Replaces the `areas.activities` JSON column, which the map still reads until C1 is done
+  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
   - `trips` — a member's trip log (N2): `trip_date`, one `activity_id`, a `note`; its own `id`, since one member logs many trips to one area (CASCADE from users and areas, RESTRICT from activities)
@@ -72,7 +72,7 @@ land, with each area's forecast and nearest river gauge on one page.
 - **External APIs:** neither needs a key, so there is no API environment
   variable — the app reads only `DATABASE_URL` and `FLASK_SECRET_KEY`.
   - **weather.gov** — `/points/{lat},{lon}` then `/gridpoints/{office}/{x},{y}/forecast`. Must send a `User-Agent` header. Cached in `weather_forecasts` for 1 hour.
-  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `monitoring-locations` (bbox), `latest-continuous`, `continuous?time=P7D`. Flow is parameter `00060`, gage height `00065`. Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
+  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `time-series-metadata` (bbox, `parameter_code=00060`) to find gauges that really measure flow, `monitoring-locations` (by id) for their names, `continuous?time=P7D` for 7 days of readings. Flow is parameter `00060`, gage height `00065`. (This differs from prd.md section 8, which names `monitoring-locations` (bbox) and `latest-continuous`; the reasons are the 2026-12-02 row in prd.md's Scope changes table. Known gap: a closer gauge can be missed when another area's gauge is already cached, #33.) Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
   - Check them with the `check-apis` skill.
 - **Rules for this project:**
   - Every route that changes data (save, edit a note, remove, log out) requires a signed-in user, is a `POST`, and filters by the signed-in `user_id` in its SQL.
@@ -221,7 +221,7 @@ That is the single most common problem in this project. Check it first.
 | `requirements.txt` | The packages this app needs |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. **Do not change these** |
 | `.env.example` | Every environment variable the app reads, by name, with no values |
-| `blueprints/examples.py` | The kit's example blueprint. Copy it for a new one; remove it once the first real one works |
+| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`, `trips.py`. The kit's `examples.py` was removed (#13) |
 | `prd.md` | The problem, who has it, the Core and Nice-to-have scope with each feature's **Done when**, the APIs, and who owns what. **Locked after Phase 1** |
 | `database/schema.sql`, `database/seed_data.sql` | The tables and the starting rows |
 | `database/schema.md` | Why the schema is the shape it is, and a change log. Changes with `schema.sql` |
@@ -275,8 +275,9 @@ static/css/       style.css
 - Routes carry their own prefix (`@<thing>_bp.route("/<thing>")`), and `app.py`
   registers it with no `url_prefix`.
 - Register it in `app.py`, and add a link in `templates/base.html`.
-- When a new blueprint is asked for, base it on `blueprints/examples.py`. That
-  file exists to be copied.
+- When a new blueprint is asked for, base it on `blueprints/saved.py`, the
+  project's own add / edit / delete blueprint (the kit's `examples.py` was
+  removed in #13).
 
 ## Configuration
 
