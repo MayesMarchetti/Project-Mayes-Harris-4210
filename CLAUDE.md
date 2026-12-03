@@ -67,6 +67,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
+  - `pins` — a member's private map pins (N8): `location` POINT SRID 4326 (SPATIAL index), `description` (CASCADE from users)
   - `trips` — a member's trip log (N2): `trip_date`, one `activity_id`, a `note`; its own `id`, since one member logs many trips to one area (CASCADE from users and areas, RESTRICT from activities)
   - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)
   - `river_gauges` — USGS gauge cache with a spatial `location`; **no FK to areas** — the nearest gauge is found with `ST_Distance_Sphere`

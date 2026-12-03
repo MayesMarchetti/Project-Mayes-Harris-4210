@@ -269,6 +269,31 @@
 <text x="392" y="335" class="card" text-anchor="end">N</text>
 <text x="348" y="480" class="card" text-anchor="start">1</text>
 <text x="385" y="432" class="rule">RESTRICT</text>
+<rect x="40" y="220" width="300" height="130" rx="4" fill="#fff" stroke="#1f4e79" stroke-width="2"/>
+<rect x="40" y="220" width="300" height="30" rx="4" fill="#1f4e79"/>
+<text x="50" y="240" class="h">pins</text>
+<text x="332" y="240" class="o" text-anchor="end">Harris · N8 personal pins</text>
+<text x="48" y="264" class="k">PK</text>
+<text x="102" y="264" class="c" font-weight="bold">id</text>
+<text x="332" y="264" class="t" text-anchor="end">INT</text>
+<rect x="41" y="270" width="298" height="20" fill="#f3f5f2"/>
+<text x="48" y="284" class="k">FK</text>
+<text x="102" y="284" class="c" font-weight="bold">user_id</text>
+<text x="332" y="284" class="t" text-anchor="end">INT</text>
+<text x="48" y="304" class="k"></text>
+<text x="102" y="304" class="c">location</text>
+<text x="332" y="304" class="t" text-anchor="end">POINT SRID 4326</text>
+<rect x="41" y="310" width="298" height="20" fill="#f3f5f2"/>
+<text x="48" y="324" class="k"></text>
+<text x="102" y="324" class="c">description</text>
+<text x="332" y="324" class="t" text-anchor="end">TEXT</text>
+<text x="48" y="344" class="k"></text>
+<text x="102" y="344" class="c">created_at</text>
+<text x="332" y="344" class="t" text-anchor="end">TIMESTAMP</text>
+<path d="M340,280 H360 V190 H400" fill="none" stroke="#555" stroke-width="1.6"/>
+<text x="346" y="275" class="card" text-anchor="start">N</text>
+<text x="392" y="185" class="card" text-anchor="end">1</text>
+<text x="364" y="236" class="rule">CASCADE</text>
 <path d="M400,170.0 H370.0 V110.0 H340" fill="none" stroke="#555" stroke-width="1.6"/>
 <text x="392" y="165.0" class="card" text-anchor="end">N</text>
 <text x="348" y="105.0" class="card" text-anchor="start">0..1</text>

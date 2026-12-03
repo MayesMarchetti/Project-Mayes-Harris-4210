@@ -145,6 +145,24 @@ CREATE TABLE IF NOT EXISTS trips (
         REFERENCES activities (id) ON DELETE RESTRICT
 );
 
+-- A member's personal pins (Nice-to-have N8): one exact spot anywhere on the
+-- map with their own description ("4 bass at the bend below the dam"). Private
+-- to the member. Not tied to an area: a pin can be anywhere.
+-- location follows the axis-order rules at the top of this file: in with
+-- ST_GeomFromGeoJSON, out with ST_Latitude / ST_Longitude.
+CREATE TABLE IF NOT EXISTS pins (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT NOT NULL,                  -- same type as users.id
+    location     POINT NOT NULL SRID 4326,
+    description  TEXT NOT NULL,
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX ix_pins_user (user_id),
+    SPATIAL INDEX sx_pins_location (location),
+    CONSTRAINT fk_pins_user FOREIGN KEY (user_id)
+        REFERENCES users (id) ON DELETE CASCADE
+);
+
 -- API CACHE (weather.gov): the latest forecast for each area's centroid
 -- (Core C5). Reused for 1 hour, then fetched again.
 CREATE TABLE IF NOT EXISTS weather_forecasts (
