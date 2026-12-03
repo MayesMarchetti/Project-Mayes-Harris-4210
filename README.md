@@ -76,9 +76,9 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built; acceptance checks still to run |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Built and checked on the live site; in review (#27) |
 | C4 | Accounts: register, log in, log out; members-only `/account` page | Mayes (from Harris, 2026-11-30) | Done, checked on the live site (#26) |
-| C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Built (`blueprints/conditions.py`, `templates/_conditions.html`); in review (#28) |
-| C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | To do |
-| C7 | Saved areas with notes at `/my-areas` | Harris | Built (`blueprints/saved.py`, `templates/my_areas.html`, Save on the area page); live check waits for the area page (#27) |
+| C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Done, checked on the live site (#28) |
+| C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | Built (`blueprints/conditions.py`, River panel in `templates/_conditions.html`), every Done when checked on the live site; in review (#30) |
+| C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
 | N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
 | N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Mayes | Nice-to-have; after C4 |
 
