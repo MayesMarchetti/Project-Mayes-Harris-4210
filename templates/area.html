@@ -2,6 +2,10 @@
 
 {% block title %}{{ area.name }} - Georgia Outdoors{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
 {% block content %}
 <p><a href="{{ url_for('index') }}">&larr; Back to the map</a></p>
 
@@ -37,6 +41,11 @@
         {% endif %}
     </div>
 
+    {# Mini-map (N3): the area's outline and its nearest river gauge, drawn by
+       the script in the scripts block at the bottom of this file #}
+    <div id="area-map" class="area-map mb-3" role="region"
+         aria-label="Map of {{ area.name }}'s boundary and the nearest river gauge"></div>
+
     <p class="text-muted small">
         Boundaries and activities are approximate. Always check the managing
         agency's regulations before you go.
@@ -49,4 +58,54 @@
   "ignore missing" lets this page render before that file exists.
 #}
 {% include "_conditions.html" ignore missing %}
+{% endblock %}
+
+{#
+  The mini-map (N3). This block renders after the content block, so
+  _conditions.html above has already run: on an area's first visit, the river
+  panel has found and saved the nearest gauge before area_gauge_point() (in
+  blueprints/areas.py) looks for it.
+#}
+{% block scripts %}
+{% set gauge = area_gauge_point(area) %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // tojson turns these into JavaScript values safely; gauge is null if
+    // there is no gauge within 15 miles.
+    const boundary = {{ area.boundary | tojson }};
+    const centre = [{{ area.lat | tojson }}, {{ area.lng | tojson }}];
+    const gauge = {{ gauge | tojson }};
+
+    const miniMap = L.map("area-map", { scrollWheelZoom: false });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(miniMap);
+
+    // The area's outline; an area with no boundary gets a pin at its centre.
+    let bounds;
+    if (boundary) {
+        const outline = L.geoJSON(boundary, {
+            interactive: false,
+            style: { color: "#2f4f3a", weight: 2, fillColor: "#5b7b4a", fillOpacity: 0.2 },
+        }).addTo(miniMap);
+        bounds = outline.getBounds();
+    } else {
+        L.marker(centre).addTo(miniMap);
+        bounds = L.latLngBounds([centre, centre]);
+    }
+
+    // The gauge, labelled with its name. The label is built with textContent,
+    // so a gauge name can never run as HTML.
+    if (gauge) {
+        const label = document.createElement("span");
+        label.textContent = "River gauge: " + gauge.name;
+        L.circleMarker([gauge.lat, gauge.lng], {
+            radius: 7, color: "#1d4f7a", weight: 2, fillColor: "#3a8fd0", fillOpacity: 0.9,
+        }).addTo(miniMap).bindTooltip(label, { permanent: true, direction: "top", offset: [0, -8] });
+        bounds.extend([gauge.lat, gauge.lng]);   // keep the gauge on screen too
+    }
+
+    miniMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+</script>
 {% endblock %}
