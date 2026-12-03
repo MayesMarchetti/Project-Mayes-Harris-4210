@@ -14,7 +14,7 @@ It also has one HTML page (Core C3):
 
     GET /areas/<id>                    the area page, templates/area.html
 
-Same shape as blueprints/examples.py: a new connection per request, closed in
+Same shape as every blueprint here: a new connection per request, closed in
 a finally block, %s placeholders, and every query written out in full.
 
 About coordinates: MySQL stores SRID 4326 as latitude-then-longitude, while

@@ -162,9 +162,8 @@ If your prompt does not start with `(venv)`, the activate line did not run, and
 | `pipeline/` | Loads the real public-lands data into MySQL. See "Loading the map data" below |
 | `requirements.txt` | The packages the web app needs (the pipeline's are in `pipeline/requirements.txt`) |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. Leave these alone |
-| `database/schema.sql`, `seed_data.sql` | The nine tables (see `schema.md`) plus the kit's `examples`, and the starting rows (cities, activities) |
+| `database/schema.sql`, `seed_data.sql` | The nine tables (see `schema.md`), and the starting rows (cities, activities) |
 | `database/schema.md`, `database/diagram/` | Why the schema is the shape it is, with a change log, and its diagram |
-| `blueprints/examples.py`, `templates/examples.html` | The kit's example. Remove once you no longer need it (see below) |
 | `CLAUDE.md`, `prd.md`, `.github/`, `.claude/`, `docs/` | The course's process files |
 | `.env.example` | Every variable the app reads, by name, with no values |
 
@@ -333,11 +332,6 @@ Locally these go in `.env`. On the class server:
 ```bash
 ssh dokku@iscs2.gcsu.edu config:set your-app-name DATABASE_URL=mysql://user:password@host:3306/dbname
 ```
-
-When you no longer need the kit's example, four things come out:
-`blueprints/examples.py`, `templates/examples.html`, the two `examples_bp`
-lines in `app.py`, and the Examples link in `templates/base.html` (plus the
-`examples` table in `database/schema.sql` and its rows in `seed_data.sql`).
 
 ## If something goes wrong
 

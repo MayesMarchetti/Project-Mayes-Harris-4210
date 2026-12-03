@@ -4,18 +4,6 @@
 -- Load this file first, then database/seed_data.sql. Safe to re-run: every
 -- table uses IF NOT EXISTS. Needs MySQL 8.0.19 or newer (SRID columns,
 -- JSON_OVERLAPS, and the INSERT ... AS alias used by the seed file and pipeline).
---
--- The `examples` table is the kit's, so the skeleton deploys and the Examples
--- page works on day one. Remove it (with blueprints/examples.py,
--- templates/examples.html, the two examples_bp lines in app.py and the
--- Examples link in base.html) once your first real table works.
-
-CREATE TABLE IF NOT EXISTS examples (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL,
-    description TEXT,
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
 -- --------------------------------------------------------------------------
 -- AXIS ORDER: read this before writing spatial SQL.

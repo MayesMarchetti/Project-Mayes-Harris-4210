@@ -17,9 +17,6 @@ this file.
 - [x] At least **one constraint** enforcing a rule *from the problem* — see "Business rules"
 - [x] At least **one table caching API data** — `weather_forecasts`, `river_gauges`, `river_readings`
 
-The kit's `examples` table is still in `schema.sql` so the Examples page keeps
-working; it is not part of the design and comes out in its own issue.
-
 ## Tables
 
 | Table | What one row is | Owner | Related to |
@@ -115,3 +112,4 @@ same commit.
 |---|---|---|
 | 2026-10-28 | Initial tables: `areas` (spatial boundary + centroid, activities JSON, description) and `cities` (spatial point); city rows moved to `seed_data.sql` | The Georgia Outdoors map needs public-land boundaries and a city list in MySQL; the kit's layout puts tables in `schema.sql` and starting rows in `seed_data.sql` |
 | 2026-11-04 | Phase 1 design: added `activities`, `area_activities`, `users`, `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`; seeded `activities`. `areas.activities` JSON marked for removal | Phase 1: the problem needs accounts with saved areas (C4, C7), forecasts and river readings cached from weather.gov and USGS (C5, C6), and activity tags that can be joined and explained (C1) |
+| 2026-12-02 | Removed the kit's `examples` table and its seed rows (#13). It was never in the diagram, so the diagram is unchanged | It was the kit's demo, not part of Georgia Outdoors; the Examples page and blueprint came out in the same commit |
