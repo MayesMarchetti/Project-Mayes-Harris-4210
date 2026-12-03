@@ -103,6 +103,18 @@ body { color: var(--ink); background: var(--sand); }
   color: var(--ink);
 }
 .combobox input:focus { outline: 2px solid var(--moss); outline-offset: 1px; background: var(--white); }
+
+/* The "Managed by" dropdown (N4), matching the city search box */
+.filter-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--tan-dark);
+  border-radius: 8px;
+  background: var(--sand);
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.filter-select:focus { outline: 2px solid var(--moss); outline-offset: 1px; background: var(--white); }
 .combobox-clear {
   position: absolute;
   right: 6px;

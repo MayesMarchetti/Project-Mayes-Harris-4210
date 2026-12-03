@@ -41,7 +41,8 @@ land, with each area's forecast and nearest river gauge on one page.
     `templates/area.html`, `static/js/`, `pipeline/`, `blueprints/auth.py`,
     `templates/auth/`; tables `areas`, `cities`, `activities`,
     `area_activities`, `users`. Core C1–C4 (C4 taken over from Harris, with
-    their agreement, on 2026-11-30 — see prd.md Scope changes).
+    their agreement, on 2026-11-30 — see prd.md Scope changes) and
+    Nice-to-have N4 (map filters by agency and minimum size, #17).
   - **Harris Whiddon** (@whiddonharris-svg): `blueprints/saved.py`,
     `blueprints/conditions.py`, `blueprints/trips.py`, `blueprints/pins.py`,
     `templates/my_areas.html`, `templates/_conditions.html`,

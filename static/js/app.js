@@ -15,6 +15,8 @@ const state = {
   cityName: null,
   radius: Filters.DEFAULT_RADIUS,
   activities: new Set(Object.keys(MapView.ACTIVITY_STYLES)),
+  agency: "",       // "" = any; otherwise an AGENCY_GROUPS key in blueprints/areas.py (N4)
+  minAcres: 0,      // 0 = any size (N4)
   selectedId: null,
 };
 
@@ -29,6 +31,12 @@ async function fetchJson(path, params) {
     throw new Error(`${path}: ${message}`);
   }
   return res.json();
+}
+
+/** Add the Managed by and Minimum size filters (N4), only when they are set. */
+function addAgencyAndSize(params) {
+  if (state.agency) params.set("agency", state.agency);
+  if (state.minAcres > 0) params.set("min_acres", state.minAcres);
 }
 
 async function loadCities() {
@@ -48,6 +56,7 @@ async function loadAreas() {
     params.set("city", city.id);
     params.set("radius", state.radius);
   }
+  addAgencyAndSize(params);
   const data = await fetchJson("/areas", params);
   return data.areas.map(normalizeArea);
 }
@@ -60,6 +69,7 @@ async function loadAreaDetail(id) {
 /** Boundary polygons inside the visible map area (called by map.js on moveend). */
 async function loadPolygons(bbox, activities) {
   const params = new URLSearchParams({ bbox, activities: [...activities].join(",") });
+  addAgencyAndSize(params);   // so the outlines on the map match the list
   return fetchJson("/areas/geojson", params);
 }
 
@@ -94,6 +104,8 @@ const els = {
   radiusGroup: document.getElementById("radius-group"),
   radiusHint: document.getElementById("radius-hint"),
   activityToggles: document.getElementById("activity-toggles"),
+  agencySelect: document.getElementById("agency-select"),
+  acresGroup: document.getElementById("acres-group"),
   detailPanel: document.getElementById("detail-panel"),
   detailBody: document.getElementById("detail-body"),
   detailClose: document.getElementById("detail-close"),
@@ -141,8 +153,12 @@ function renderResults(areas) {
     const title = state.cityName && state.activities.size > 0
       ? "No areas match — try a larger radius"
       : "No areas found here… yet";
+    const narrowed = state.agency || state.minAcres > 0;
     const reason = state.activities.size === 0
       ? "Turn on at least one activity to see areas."
+      : narrowed
+        ? "Managed by or Minimum size is hiding areas. Set one back to Any" +
+          (state.cityName ? ", or widen the radius." : ".")
       : state.cityName
         ? `Nothing within this radius of ${state.cityName}. Widen it, or pick another city.`
         : "Try adjusting your filters.";
@@ -182,6 +198,12 @@ function renderRadius() {
   els.radiusHint.textContent = state.cityName
     ? `Showing areas within ${state.radius} miles of ${state.cityName}.`
     : "Pick a city to filter by distance.";
+}
+
+function renderAcres() {
+  els.acresGroup.querySelectorAll("button").forEach((btn) => {
+    btn.setAttribute("aria-checked", String(Number(btn.dataset.acres) === state.minAcres));
+  });
 }
 
 function buildActivityToggles() {
@@ -331,6 +353,21 @@ function bindEvents() {
     MapView.refreshPolygons();
   });
 
+  els.agencySelect.addEventListener("change", () => {
+    state.agency = els.agencySelect.value;
+    update();
+    MapView.refreshPolygons();
+  });
+
+  els.acresGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-acres]");
+    if (!btn) return;
+    state.minAcres = Number(btn.dataset.acres);
+    renderAcres();
+    update();
+    MapView.refreshPolygons();
+  });
+
   const openResult = (li) => {
     if (isMobile()) setDrawer(false);
     selectArea(li.dataset.id, { fly: true });
@@ -349,7 +386,11 @@ function bindEvents() {
   els.reset.addEventListener("click", () => {
     state.radius = Filters.DEFAULT_RADIUS;
     state.activities = new Set(Object.keys(MapView.ACTIVITY_STYLES));
+    state.agency = "";
+    els.agencySelect.value = "";
+    state.minAcres = 0;
     renderActivityToggles();
+    renderAcres();
     closeDetail();
     clearCity(); // also re-renders radius, resets the view, and reloads areas
     MapView.refreshPolygons();
@@ -372,6 +413,7 @@ async function init() {
   });
   buildActivityToggles();
   renderRadius();
+  renderAcres();
   bindEvents();
 
   MapView.loadBoundary(BOUNDARY_URL); // non-blocking; fails gracefully
