@@ -23,7 +23,10 @@ from sqlalchemy import text
 # on SRID 4326's lat-lng axis order.
 AREAS_SQL = text("""
     SELECT a.id, a.source_key, a.name, a.land_type, a.agency, a.county, a.acres,
-           a.activities, a.description,
+           (SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa
+            JOIN activities ac ON ac.id = aa.activity_id
+            WHERE aa.area_id = a.id) AS activities,
+           a.description,
            ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng,
            nc.city, nc.dist_m, nc.city_lat, nc.city_lng
     FROM areas a

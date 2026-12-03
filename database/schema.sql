@@ -31,12 +31,7 @@ CREATE TABLE IF NOT EXISTS areas (
     acres                DECIMAL(12,2),
     centroid             POINT NOT NULL SRID 4326,          -- always inside the boundary
     boundary             MULTIPOLYGON NOT NULL SRID 4326,   -- simplified for the web map
-    -- activities JSON is the map's current source of truth. It is being replaced
-    -- by the area_activities junction table below (Core C1); it is dropped once
-    -- blueprints/areas.py and the pipeline read and write area_activities.
-    activities           JSON,                    -- e.g. ["hunting", "fishing"]
-    activity_confidence  VARCHAR(20),             -- "likely" for rule-based tags
-    activity_rules       JSON,                    -- which rule tagged each activity
+    -- Which activities an area allows is in area_activities, below (Core C1).
     description          TEXT,
     -- 'manual' means a person wrote the description; the pipeline never overwrites it.
     description_source   ENUM('template','manual') NOT NULL DEFAULT 'template',
