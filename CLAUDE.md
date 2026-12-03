@@ -220,7 +220,7 @@ That is the single most common problem in this project. Check it first.
 | `requirements.txt` | The packages this app needs |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. **Do not change these** |
 | `.env.example` | Every environment variable the app reads, by name, with no values |
-| `blueprints/examples.py` | The kit's example blueprint. Copy it for a new one; remove it once the first real one works |
+| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`. The kit's `examples.py` was removed (#13) |
 | `prd.md` | The problem, who has it, the Core and Nice-to-have scope with each feature's **Done when**, the APIs, and who owns what. **Locked after Phase 1** |
 | `database/schema.sql`, `database/seed_data.sql` | The tables and the starting rows |
 | `database/schema.md` | Why the schema is the shape it is, and a change log. Changes with `schema.sql` |
@@ -274,8 +274,9 @@ static/css/       style.css
 - Routes carry their own prefix (`@<thing>_bp.route("/<thing>")`), and `app.py`
   registers it with no `url_prefix`.
 - Register it in `app.py`, and add a link in `templates/base.html`.
-- When a new blueprint is asked for, base it on `blueprints/examples.py`. That
-  file exists to be copied.
+- When a new blueprint is asked for, base it on `blueprints/saved.py`, the
+  project's own add / edit / delete blueprint (the kit's `examples.py` was
+  removed in #13).
 
 ## Configuration
 
