@@ -14,6 +14,10 @@ It also has one HTML page (Core C3):
 
     GET /areas/<id>                    the area page, templates/area.html
 
+and one template function for that page's mini-map (Nice-to-have N3):
+
+    area_gauge_point(area)             the nearest cached river gauge's name and location
+
 Same shape as every blueprint here: a new connection per request, closed in
 a finally block, %s placeholders, and every query written out in full.
 
@@ -45,6 +49,7 @@ from decimal import Decimal
 
 from flask import Blueprint, abort, jsonify, render_template, request
 
+from blueprints.conditions import GAUGE_RADIUS_MILES
 from database import get_connection
 
 areas_bp = Blueprint("areas", __name__)
@@ -316,9 +321,10 @@ def area_page(area_id):
             "ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng, "
             "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
             "JOIN activities ac ON ac.id = aa.activity_id WHERE aa.area_id = a.id) AS activities, "
-            "a.description, a.url, a.phone "
+            "a.description, a.url, a.phone, "
+            "ST_AsGeoJSON(a.boundary, %s) AS boundary "   # for the mini-map (N3)
             "FROM areas a WHERE a.id = %s",
-            (area_id,),
+            (GEOJSON_DECIMALS, area_id),
         )
         row = cursor.fetchone()
     finally:
@@ -328,3 +334,30 @@ def area_page(area_id):
         abort(404)
     area = clean_row(row)
     return render_template("area.html", area=area, activity_labels=ACTIVITY_LABELS)
+
+
+@areas_bp.app_template_global()
+def area_gauge_point(area):
+    """The mini-map's gauge marker (N3): the nearest river gauge's name, lat and
+    lng, or None if there is none within GAUGE_RADIUS_MILES.
+
+    It only reads river_gauges, Harris's USGS cache, and never calls USGS. It
+    uses Harris's own GAUGE_RADIUS_MILES, so the marker is always the gauge the
+    river panel shows. area.html calls it in its scripts block, which renders
+    after _conditions.html, so on an area's first visit the river panel has
+    already found and saved the gauge.
+    """
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT g.name, ST_Latitude(g.location) AS lat, ST_Longitude(g.location) AS lng "
+            "FROM river_gauges g JOIN areas a ON a.id = %s "
+            "WHERE ST_Distance_Sphere(g.location, a.centroid) <= %s "
+            "ORDER BY ST_Distance_Sphere(g.location, a.centroid) LIMIT 1",
+            (area["id"], GAUGE_RADIUS_MILES * METERS_PER_MILE),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    return clean_row(row) if row else None

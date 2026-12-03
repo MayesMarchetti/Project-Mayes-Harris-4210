@@ -365,3 +365,7 @@ body { color: var(--ink); background: var(--sand); }
     z-index: 1040;
   }
 }
+
+/* The area page's mini-map (N3) */
+.area-map { height: 320px; border-radius: var(--radius); border: 1px solid var(--tan-dark); }
+@media (max-width: 576px) { .area-map { height: 240px; } }
