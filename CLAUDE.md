@@ -64,6 +64,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `areas` — one public area, with `boundary` and `centroid` (SRID 4326). Filled by `pipeline/`, matched on `source_key`. Holds every public area (2035), but the map lists only the ones with a row in `area_activities` (391); C1's count check is against those (prd.md Scope changes, 2026-12-03, #44)
   - `cities` — search starting points; `users.home_city_id` → here (SET NULL)
   - `activities` — hunting, fishing, hiking (seeded in `seed_data.sql`)
+  - `seed_data.sql` also adds a **public demo member** (`demo@georgia-outdoors.example`, password in README, stored hashed) with saved areas, trips and pins, so the private member pages look in use (#46). That login is deliberate and is not a leaked secret
   - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)

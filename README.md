@@ -8,6 +8,12 @@
 
 **Live:** <https://iscs2.gcsu.edu:7247/> · health check: <https://iscs2.gcsu.edu:7247/healthz>
 
+**Demo login:** `demo@georgia-outdoors.example` / `outdoors-demo-2026`. This is a
+public demo account from `database/seed_data.sql`, not a secret: sign in to see
+**My areas**, **My pins** and the trip log on an area page (try Cedar Creek WMA)
+already in use. Anything you change there may be reset when the seed file is
+loaded again.
+
 A map of Georgia's public land where you can hunt, fish or hike — and, for any
 one area, its weekend forecast and the current flow of its nearest river, on
 one page.
@@ -169,7 +175,7 @@ If your prompt does not start with `(venv)`, the activate line did not run, and
 | `pipeline/` | Loads the real public-lands data into MySQL. See "Loading the map data" below |
 | `requirements.txt` | The packages the web app needs (the pipeline's are in `pipeline/requirements.txt`) |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. Leave these alone |
-| `database/schema.sql`, `seed_data.sql` | The nine tables (see `schema.md`), and the starting rows (cities, activities) |
+| `database/schema.sql`, `seed_data.sql` | The tables (see `schema.md`), and the starting rows: cities, activities, and the public demo member with saved areas, trips and pins |
 | `database/schema.md`, `database/diagram/` | Why the schema is the shape it is, with a change log, and its diagram |
 | `CLAUDE.md`, `prd.md`, `.github/`, `.claude/`, `docs/` | The course's process files |
 | `.env.example` | Every variable the app reads, by name, with no values |
@@ -183,7 +189,8 @@ from `blueprints/areas.py` after the page loads.
 
 Load `database/schema.sql` first, then `database/seed_data.sql`. That creates
 the tables and fills in 28 Georgia cities. The `areas` table is filled by the
-pipeline. The database must be **MySQL 8.0.19 or newer**.
+pipeline. The demo member's saved areas, trips and pins point at areas, so load
+`seed_data.sql` again after the pipeline (it is safe to run more than once). The database must be **MySQL 8.0.19 or newer**.
 
 On your own computer (MySQL Workbench, or the command line):
 
