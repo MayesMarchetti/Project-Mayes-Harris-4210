@@ -78,12 +78,12 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Done, checked on the live site (391 areas, tags read from `area_activities`) (#32) |
 | C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built, every Done when checked on the live site; in review (#35) |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Done, checked on the live site (#27) |
-| C4 | Accounts: register, log in, log out; members-only `/account` page | Mayes (from Harris, 2026-11-30) | Done, checked on the live site (#26) |
+| C4 | Accounts: register, log in, log out; members-only `/account` page, where a member changes their home city or deletes their account (full CRUD on `users`) | Mayes (from Harris, 2026-11-30) | Register, log in, log out done, checked on the live site (#26); home city and delete account: every Done when checked on the live site (#39), Done once #40 merges |
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Done, checked on the live site (#28) |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | Done, checked on the live site (#30) |
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
 | N1–N7 | "Good to go" badge, trip log, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
-| N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Mayes | Nice-to-have; after C4 |
+| N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Harris | Nice-to-have; in review (#41) |
 
 ## Problem walkthrough
 
