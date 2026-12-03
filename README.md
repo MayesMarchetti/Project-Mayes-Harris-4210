@@ -56,6 +56,7 @@ through a pull request the other partner reviews.
 | Mayes | #37 | Add `tzdata` so the app starts on Windows (#36) |
 | Mayes | #40 | C4 Home city and delete account on `/account`, full CRUD on `users` |
 | Harris | #41 | N8 My pins, full CRUD on the new `pins` table |
+| Mayes | #48 | N4 Map filters: Managed by (agency) and Minimum size (acres) |
 
 ## Project documents
 
