@@ -137,12 +137,16 @@ function renderResults(areas) {
   els.resultsCount.textContent = `${areas.length} ${areas.length === 1 ? "area" : "areas"}`;
 
   if (areas.length === 0) {
+    // C2's Done when asks for exactly this heading when a city search finds nothing.
+    const title = state.cityName && state.activities.size > 0
+      ? "No areas match — try a larger radius"
+      : "No areas found here… yet";
     const reason = state.activities.size === 0
       ? "Turn on at least one activity to see areas."
       : state.cityName
-        ? `Try a wider radius around ${state.cityName}, or another city.`
+        ? `Nothing within this radius of ${state.cityName}. Widen it, or pick another city.`
         : "Try adjusting your filters.";
-    renderMessage("🌲", "No areas found here… yet", reason);
+    renderMessage("🌲", title, reason);
     return;
   }
 
