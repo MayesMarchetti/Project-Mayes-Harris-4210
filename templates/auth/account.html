@@ -27,7 +27,7 @@
 {# Delete: the whole account. blueprints/auth.py delete_account() checks the password first. #}
 <section class="mt-5" style="max-width: 28rem;">
     <h2 class="h5 text-danger">Delete account</h2>
-    <p class="small">This removes your account and your saved areas for good. It cannot be undone.</p>
+    <p class="small">This removes your account, your saved areas, trips and pins for good. It cannot be undone.</p>
     <form method="post" action="{{ url_for('auth.delete_account') }}">
         <label for="delete-password" class="form-label small">Type your password to confirm</label>
         <input type="password" id="delete-password" name="password" class="form-control mb-2"

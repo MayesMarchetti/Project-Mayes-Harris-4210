@@ -184,7 +184,15 @@ def account():
 @login_required
 def edit_account():
     """Update: change the member's home city. An empty choice means none."""
-    city_id = request.form.get("home_city_id", type=int)  # None when "No home city"
+    raw = request.form.get("home_city_id", "")
+    if raw == "":
+        city_id = None  # the "No home city" choice
+    elif raw.isdigit():
+        city_id = int(raw)
+    else:
+        # Not a number: a tampered form, so refuse it rather than clear the city.
+        flash("Choose a city from the list.", "danger")
+        return redirect(url_for("auth.account"))
 
     conn = get_connection()
     try:
