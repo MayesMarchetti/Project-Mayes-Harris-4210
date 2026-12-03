@@ -51,8 +51,9 @@ through a pull request the other partner reviews.
 | Harris | #30 | C6 River panel and 7-day flow chart from USGS |
 | Harris | #31 | N2 Trip log, full CRUD on the new `trips` table (in review) |
 | Mayes | #32 | C1 Areas tagged through the `area_activities` table |
-| Mayes | #34 | Remove the kit's examples blueprint, page and table (#13; in review) |
-| Mayes | #35 | C2 City, radius and activity search meets its Done when (in review) |
+| Mayes | #34 | Remove the kit's examples blueprint, page and table (#13) |
+| Mayes | #35 | C2 City, radius and activity search meets its Done when |
+| Harris | #41 | N8 My pins, full CRUD on the new `pins` table (in review) |
 
 ## Project documents
 
