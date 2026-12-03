@@ -250,7 +250,7 @@
 <rect x="401" y="330" width="298" height="20" fill="#f3f5f2"/>
 <text x="408" y="344" class="k">FK</text>
 <text x="462" y="344" class="c" font-weight="bold">activity_id</text>
-<text x="692" y="344" class="t" text-anchor="end">INT</text>
+<text x="692" y="344" class="t" text-anchor="end">TINYINT</text>
 <text x="408" y="364" class="k"></text>
 <text x="462" y="364" class="c">trip_date</text>
 <text x="692" y="364" class="t" text-anchor="end">DATE</text>

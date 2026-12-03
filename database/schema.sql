@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS trips (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     user_id      INT NOT NULL,
     area_id      INT NOT NULL,
-    activity_id  INT NOT NULL,                  -- hunting, fishing or hiking
+    activity_id  TINYINT UNSIGNED NOT NULL,     -- hunting, fishing or hiking; same type as activities.id
     trip_date    DATE NOT NULL,                 -- the day of the trip, not when it was typed
     note         VARCHAR(1000) NOT NULL DEFAULT '',
     created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

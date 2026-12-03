@@ -98,7 +98,7 @@ trip_date)` is an index for reading the history, not a key.
 | A re-import updates an area instead of duplicating it | `UNIQUE (source_key)` on `areas` |
 | A gauge has one reading per time, so a re-fetch updates rather than doubling the chart | `UNIQUE (gauge_id, reading_time)` on `river_readings` |
 | A saved area with no note shows an empty note, not "None" | `note ... NOT NULL DEFAULT ''` on `saved_areas` |
-| A trip is for one activity, and only one the site knows (no "fihsing") | `activity_id ... NOT NULL` with a foreign key to `activities` on `trips` |
+| A trip is for one activity, and only one the site knows (no "fihsing") | `activity_id TINYINT UNSIGNED NOT NULL` with a foreign key to `activities` on `trips` (the same type as `activities.id`, which MySQL requires for a foreign key) |
 | Every trip has the day it happened | `trip_date DATE NOT NULL` on `trips` |
 
 A trip date in the future is refused by the app (`blueprints/trips.py`), not the
@@ -130,4 +130,4 @@ same commit.
 |---|---|---|
 | 2026-10-28 | Initial tables: `areas` (spatial boundary + centroid, activities JSON, description) and `cities` (spatial point); city rows moved to `seed_data.sql` | The Georgia Outdoors map needs public-land boundaries and a city list in MySQL; the kit's layout puts tables in `schema.sql` and starting rows in `seed_data.sql` |
 | 2026-11-04 | Phase 1 design: added `activities`, `area_activities`, `users`, `saved_areas`, `weather_forecasts`, `river_gauges`, `river_readings`; seeded `activities`. `areas.activities` JSON marked for removal | Phase 1: the problem needs accounts with saved areas (C4, C7), forecasts and river readings cached from weather.gov and USGS (C5, C6), and activity tags that can be joined and explained (C1) |
-| 2026-12-02 | Added `trips` (Nice-to-have N2, #15): a member's trip log against an area, with `trip_date`, one `activity_id` and a `note`; CASCADE from `users` and `areas`, RESTRICT from `activities`. Diagram updated | Phase 2 requires full create, read, update and delete on three of our own tables; `saved_areas` (C7) is one, and the trip log is a second that the PRD already plans. It also records what a saved-area note cannot: each trip, dated, with what you did |
+| 2026-12-02 | Added `trips` (Nice-to-have N2, #15): a member's trip log against an area, with `trip_date`, one `activity_id` and a `note`; CASCADE from `users` and `areas`, RESTRICT from `activities`. Diagram updated. `activity_id` is `TINYINT UNSIGNED` to match `activities.id` (first drafted as `INT`, which MySQL refuses for a foreign key; caught in review on #31 before the table was created) | Phase 2 requires full create, read, update and delete on three of our own tables; `saved_areas` (C7) is one, and the trip log is a second that the PRD already plans. It also records what a saved-area note cannot: each trip, dated, with what you did |
