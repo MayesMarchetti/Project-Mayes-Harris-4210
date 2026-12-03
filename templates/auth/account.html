@@ -7,4 +7,32 @@
 <p>Signed in as <strong>{{ user.email }}</strong>.</p>
 <p class="text-muted">Member since {{ user.created_at.strftime('%B %d, %Y') if user.created_at else '' }}.</p>
 <p class="text-muted">Only signed-in members can see this page.</p>
+
+{# Update: home city. blueprints/auth.py edit_account() saves it. #}
+<section class="mt-4" style="max-width: 28rem;">
+    <h2 class="h5">Home city</h2>
+    <p>Currently: <strong>{{ user.home_city or "none chosen" }}</strong></p>
+    <form method="post" action="{{ url_for('auth.edit_account') }}" class="d-flex gap-2">
+        <label for="home-city" class="visually-hidden">Home city</label>
+        <select id="home-city" name="home_city_id" class="form-select">
+            <option value="">No home city</option>
+            {% for city in cities %}
+            <option value="{{ city.id }}" {% if city.id == user.home_city_id %}selected{% endif %}>{{ city.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-success">Save</button>
+    </form>
+</section>
+
+{# Delete: the whole account. blueprints/auth.py delete_account() checks the password first. #}
+<section class="mt-5" style="max-width: 28rem;">
+    <h2 class="h5 text-danger">Delete account</h2>
+    <p class="small">This removes your account and your saved areas for good. It cannot be undone.</p>
+    <form method="post" action="{{ url_for('auth.delete_account') }}">
+        <label for="delete-password" class="form-label small">Type your password to confirm</label>
+        <input type="password" id="delete-password" name="password" class="form-control mb-2"
+               autocomplete="current-password" required>
+        <button type="submit" class="btn btn-outline-danger">Delete my account</button>
+    </form>
+</section>
 {% endblock %}

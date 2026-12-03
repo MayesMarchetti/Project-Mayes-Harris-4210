@@ -1,8 +1,11 @@
-"""Accounts (Core C4): register, log in, log out.
+"""Accounts (Core C4): register, log in, log out; change your home city and
+delete your account on /account.
 
 Written by Harris Whiddon and Mayes Marchetti together: Harris built the first
 version (register, log in, log out, Remember me); Mayes added confirm password,
-the members-only /account page, login_required and the cookie settings.
+the members-only /account page, login_required and the cookie settings, and
+later the home city (update) and delete-account forms on /account, so users
+has full create, read, update and delete.
 
 How a login works here, in three pieces:
 
@@ -152,15 +155,21 @@ def logout():
 @auth_bp.route("/account")
 @login_required
 def account():
-    """A members-only page: proof that login_required works."""
+    """Read: the member's own account, with their home city by name, and the
+    list of cities for the form that changes it."""
     conn = get_connection()
     try:
         cursor = conn.cursor(dictionary=True)
+        # LEFT JOIN, because home_city_id may be NULL (no home city chosen yet).
         cursor.execute(
-            "SELECT email, created_at FROM users WHERE id = %s",
+            "SELECT u.email, u.created_at, u.home_city_id, c.name AS home_city "
+            "FROM users u LEFT JOIN cities c ON c.id = u.home_city_id "
+            "WHERE u.id = %s",
             (session["user_id"],),
         )
         user = cursor.fetchone()
+        cursor.execute("SELECT id, name FROM cities ORDER BY name")
+        cities = cursor.fetchall()
     finally:
         conn.close()
 
@@ -168,4 +177,62 @@ def account():
         # The account was deleted while this person was still signed in.
         session.clear()
         return redirect(url_for("auth.login"))
-    return render_template("auth/account.html", user=user)
+    return render_template("auth/account.html", user=user, cities=cities)
+
+
+@auth_bp.route("/account/edit", methods=["POST"])
+@login_required
+def edit_account():
+    """Update: change the member's home city. An empty choice means none."""
+    city_id = request.form.get("home_city_id", type=int)  # None when "No home city"
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        try:
+            # WHERE id = the signed-in member, so nobody can change another account.
+            cursor.execute(
+                "UPDATE users SET home_city_id = %s WHERE id = %s",
+                (city_id, session["user_id"]),
+            )
+            conn.commit()
+        except IntegrityError:
+            # The foreign key to cities refused a city id that does not exist.
+            flash("Choose a city from the list.", "danger")
+            return redirect(url_for("auth.account"))
+    finally:
+        conn.close()
+
+    flash("Home city saved.", "success")
+    return redirect(url_for("auth.account"))
+
+
+@auth_bp.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    """Delete: remove the member's account. They type their password first, so
+    a stray click (or another site posting this form) cannot delete it.
+
+    The member's saved areas (and any trips) go with it: their foreign keys to
+    users are ON DELETE CASCADE, so MySQL removes those rows itself."""
+    password = request.form.get("password", "")
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT password_hash FROM users WHERE id = %s", (session["user_id"],)
+        )
+        user = cursor.fetchone()
+        if user is None or not check_password_hash(user["password_hash"], password):
+            flash("That password is incorrect, so the account was not deleted.", "danger")
+            return redirect(url_for("auth.account"))
+
+        cursor.execute("DELETE FROM users WHERE id = %s", (session["user_id"],))
+        conn.commit()
+    finally:
+        conn.close()
+
+    session.clear()  # signed out: the account no longer exists
+    flash("Your account has been deleted.", "success")
+    return redirect(url_for("index"))
