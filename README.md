@@ -31,7 +31,7 @@ river flow in under two minutes, without opening any other website.
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
 | Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register / log in / log out); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 | <https://iscs2.gcsu.edu:7247/> |
-| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`; tables `saved_areas`, `trips`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N2 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
+| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `blueprints/pins.py` (My pins), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`, `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N2 and N8 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
 The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
 both partners deploy the same commit of `main` to it. Shared files (`app.py`,
@@ -84,7 +84,7 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
 | N1, N3–N7 | "Good to go" badge, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
 | N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Built (`blueprints/trips.py`, `templates/trip_edit.html`, panel in `_conditions.html`); in review. Full CRUD for Phase 2 |
-| N8 | Personal pins: drop a pin anywhere on the map with your own description (added 2026-11-30, #24) | Mayes | Nice-to-have; after C4 |
+| N8 | Personal pins: drop a pin anywhere on a map with your own description, on **My pins** (`/my-pins`) (added 2026-11-30, #24) | Harris (from Mayes, 2026-12-03) | Nice-to-have; the third table with full CRUD for Phase 2 |
 
 ## Problem walkthrough
 

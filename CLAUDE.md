@@ -43,10 +43,12 @@ land, with each area's forecast and nearest river gauge on one page.
     `area_activities`, `users`. Core C1–C4 (C4 taken over from Harris, with
     their agreement, on 2026-11-30 — see prd.md Scope changes).
   - **Harris Whiddon** (@whiddonharris-svg): `blueprints/saved.py`,
-    `blueprints/conditions.py`, `templates/my_areas.html`,
-    `templates/_conditions.html`; tables `saved_areas`, `trips`, `weather_forecasts`,
-    `river_gauges`, `river_readings`; the weather.gov and USGS integrations.
-    Core C5–C7.
+    `blueprints/conditions.py`, `blueprints/trips.py`, `blueprints/pins.py`,
+    `templates/my_areas.html`, `templates/_conditions.html`,
+    `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`,
+    `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`; the
+    weather.gov and USGS integrations. Core C5–C7, Nice-to-have N2 and N8 (N8
+    taken over from Mayes on 2026-12-03 — see prd.md Scope changes).
   - **Shared** (reviewed PR only): `app.py`, `templates/base.html`,
     `database/schema.sql`, `database/schema.md`, `prd.md`, this file,
     `README.md`.
