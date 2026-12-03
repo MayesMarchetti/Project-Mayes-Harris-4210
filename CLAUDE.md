@@ -62,7 +62,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - `areas` — one public area, with `boundary` and `centroid` (SRID 4326). Filled by `pipeline/`, matched on `source_key`
   - `cities` — search starting points; `users.home_city_id` → here (SET NULL)
   - `activities` — hunting, fishing, hiking (seeded in `seed_data.sql`)
-  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). Replaces the `areas.activities` JSON column, which the map still reads until C1 is done
+  - `area_activities` — junction areas ↔ activities, with `rule` and `confidence` (CASCADE from areas, RESTRICT from activities). The only record of an area's activities: C1 moved the map and pipeline onto it and dropped the old `areas.activities` JSON column
   - `users` — email (UNIQUE), `password_hash`, `home_city_id`
   - `saved_areas` — junction users ↔ areas with a `note`; PK (user_id, area_id) (CASCADE from both)
   - `weather_forecasts` — weather.gov cache, one row per area (CASCADE from areas)
@@ -71,7 +71,7 @@ land, with each area's forecast and nearest river gauge on one page.
 - **External APIs:** neither needs a key, so there is no API environment
   variable — the app reads only `DATABASE_URL` and `FLASK_SECRET_KEY`.
   - **weather.gov** — `/points/{lat},{lon}` then `/gridpoints/{office}/{x},{y}/forecast`. Must send a `User-Agent` header. Cached in `weather_forecasts` for 1 hour.
-  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `monitoring-locations` (bbox), `latest-continuous`, `continuous?time=P7D`. Flow is parameter `00060`, gage height `00065`. Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
+  - **USGS Water Data** (`api.waterdata.usgs.gov/ogcapi/v0`) — `time-series-metadata` (bbox, `parameter_code=00060`) to find gauges that really measure flow, `monitoring-locations` (by id) for their names, `continuous?time=P7D` for 7 days of readings. Flow is parameter `00060`, gage height `00065`. (This differs from prd.md section 8, which names `monitoring-locations` (bbox) and `latest-continuous`; the reasons are the 2026-12-02 row in prd.md's Scope changes table. Known gap: a closer gauge can be missed when another area's gauge is already cached, #33.) Cached in `river_gauges` / `river_readings` for 1 hour. Not the old `waterservices.usgs.gov`, which USGS is retiring.
   - Check them with the `check-apis` skill.
 - **Rules for this project:**
   - Every route that changes data (save, edit a note, remove, log out) requires a signed-in user, is a `POST`, and filters by the signed-in `user_id` in its SQL.

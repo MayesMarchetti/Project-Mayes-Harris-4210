@@ -64,3 +64,63 @@
         <p class="text-muted">Forecast unavailable right now. The rest of this page is still current.</p>
     {% endif %}
 </section>
+
+{# River (Core C6). area_river() is in blueprints/conditions.py; river.status
+   says which of the three panels to show. #}
+{% set river = area_river(area) %}
+
+<section class="mt-4">
+    <h2 class="h4">River</h2>
+
+    {% if river.status == "ok" %}
+        <p class="mb-2"><strong>{{ river.gauge_name }}</strong>, {{ river.miles }} miles away</p>
+        <div class="d-flex flex-wrap gap-4 mb-1">
+            <div>
+                <div class="small text-muted">Flow</div>
+                <div class="fs-4">{{ "{:,.0f}".format(river.flow) if river.flow is not none else "—" }} ft³/s</div>
+            </div>
+            <div>
+                <div class="small text-muted">Gage height</div>
+                <div class="fs-4">{{ "{:.2f}".format(river.gage) if river.gage is not none else "—" }} ft</div>
+            </div>
+        </div>
+        <p class="small text-muted">
+            {% if river.stale %}USGS is not answering right now; this is the last reading saved, from{% else %}USGS reading from{% endif %}
+            {{ river.as_of }}.
+        </p>
+
+        {% if river.chart_flows %}
+            {# role="img" and aria-label let a screen reader read the summary in place of the chart #}
+            <canvas id="flow-chart" height="120" role="img" aria-label="{{ river.summary }}"></canvas>
+            <p class="small mt-2">{{ river.summary }}</p>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+            <script>
+                // tojson turns the Python lists into JavaScript arrays safely.
+                new Chart(document.getElementById("flow-chart"), {
+                    type: "line",
+                    data: {
+                        labels: {{ river.chart_labels | tojson }},
+                        datasets: [{
+                            label: "Flow (ft³/s)",
+                            data: {{ river.chart_flows | tojson }},
+                            borderColor: "#198754",
+                            pointRadius: 0,
+                            tension: 0.2
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { maxTicksLimit: 7 } },
+                            y: { title: { display: true, text: "ft³/s" } }
+                        }
+                    }
+                });
+            </script>
+        {% endif %}
+    {% elif river.status == "none" %}
+        <p class="text-muted">No river gauge within 15 miles.</p>
+    {% else %}
+        <p class="text-muted">River data unavailable right now.</p>
+    {% endif %}
+</section>
