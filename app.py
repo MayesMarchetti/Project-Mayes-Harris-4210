@@ -75,12 +75,14 @@ def healthz():
 from blueprints.areas import areas_bp  # noqa: E402
 from blueprints.auth import auth_bp  # noqa: E402
 from blueprints.conditions import conditions_bp  # noqa: E402
+from blueprints.pins import pins_bp  # noqa: E402
 from blueprints.saved import saved_bp  # noqa: E402
 from blueprints.trips import trips_bp  # noqa: E402
 
 app.register_blueprint(areas_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(conditions_bp)
+app.register_blueprint(pins_bp)
 app.register_blueprint(saved_bp)
 app.register_blueprint(trips_bp)
 

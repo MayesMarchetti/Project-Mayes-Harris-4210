@@ -224,7 +224,7 @@ That is the single most common problem in this project. Check it first.
 | `requirements.txt` | The packages this app needs |
 | `Procfile`, `gunicorn.conf.py`, `runtime.txt` | How the class server runs the app. **Do not change these** |
 | `.env.example` | Every environment variable the app reads, by name, with no values |
-| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`, `trips.py`. The kit's `examples.py` was removed (#13) |
+| `blueprints/` | One file per group of pages: `areas.py`, `auth.py`, `conditions.py`, `saved.py`, `trips.py`, `pins.py`. The kit's `examples.py` was removed (#13) |
 | `prd.md` | The problem, who has it, the Core and Nice-to-have scope with each feature's **Done when**, the APIs, and who owns what. **Locked after Phase 1** |
 | `database/schema.sql`, `database/seed_data.sql` | The tables and the starting rows |
 | `database/schema.md` | Why the schema is the shape it is, and a change log. Changes with `schema.sql` |

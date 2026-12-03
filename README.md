@@ -84,7 +84,7 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
 | N1, N3–N7 | "Good to go" badge, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
 | N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Built (`blueprints/trips.py`, `templates/trip_edit.html`, panel in `_conditions.html`); in review. Full CRUD for Phase 2 |
-| N8 | Personal pins: drop a pin anywhere on a map with your own description, on **My pins** (`/my-pins`) (added 2026-11-30, #24) | Harris (from Mayes, 2026-12-03) | Nice-to-have; the third table with full CRUD for Phase 2 |
+| N8 | Personal pins: drop a pin anywhere on a map with your own description, on **My pins** (`/my-pins`) (added 2026-11-30, #24) | Harris (from Mayes, 2026-12-03) | Built (`blueprints/pins.py`, `templates/my_pins.html`); in review. The third table with full CRUD for Phase 2 |
 
 ## Problem walkthrough
 
