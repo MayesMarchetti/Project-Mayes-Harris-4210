@@ -4,10 +4,10 @@ The map page itself is plain HTML (templates/index.html). After it loads, the
 JavaScript in static/js/app.js calls these routes and draws what comes back:
 
     GET /api/cities                    every city, for the dropdown
-    GET /api/areas?city=&radius=&activities=hunting,fishing
+    GET /api/areas?city=&radius=&activities=hunting,fishing&agency=dnr&min_acres=1000
                                        areas matching the filters (no boundaries)
     GET /api/areas/<id>                one area, with its boundary and description
-    GET /api/areas/geojson?bbox=minLng,minLat,maxLng,maxLat&activities=
+    GET /api/areas/geojson?bbox=minLng,minLat,maxLng,maxLat&activities=&agency=&min_acres=
                                        boundary polygons inside the visible map
 
 It also has one HTML page (Core C3):
@@ -32,6 +32,11 @@ table. Every query below gets them the same two ways:
   * to FILTER by them, EXISTS keeps an area if at least one of its tags is in
     the chosen list - FIND_IN_SET(ac.slug, 'hunting,fishing'). The list was
     already checked against ACTIVITIES, and it is still passed as a %s value.
+
+About agency and size (Nice-to-have N4): `agency` is one of the AGENCY_GROUPS
+keys, and every query keeps an area whose agency is one of that group's names -
+FIND_IN_SET(a.agency, 'name,name'), passed as a %s value. An empty list means
+any agency. `min_acres` keeps areas at least that big; 0 keeps them all.
 """
 
 import json
@@ -50,6 +55,19 @@ MAX_RADIUS_MILES = 300
 METERS_PER_MILE = 1609.344
 MAX_POLYGONS = 1500      # per /api/areas/geojson request; raise it if the map looks incomplete
 GEOJSON_DECIMALS = 6     # ~0.1 m precision, plenty for a web map
+MAX_MIN_ACRES = 1_000_000
+
+# The "Managed by" choices on the map, and the areas.agency names each one
+# covers. DNR is spelled two ways in the source data, so it needs both.
+# None of these names contain a comma, which FIND_IN_SET would split on.
+AGENCY_GROUPS = {
+    "dnr": ("Georgia Department of Natural Resources",
+            "Georgia DNR Wildlife Resources Division"),
+    "federal": ("U.S. Army Corps of Engineers", "U.S. Fish and Wildlife Service",
+                "National Park Service", "USDA Forest Service"),
+    "local": ("county government", "city government",
+              "Other or Unknown Local Government"),
+}
 
 
 # --- Checking the query string ---------------------------------------------
@@ -82,6 +100,21 @@ def read_number(name, low, high, convert=float):
     if not math.isfinite(value) or not low <= value <= high:
         abort(400, description=f"'{name}' must be between {low} and {high}.")
     return value
+
+
+def read_agency():
+    """The chosen group's agency names, comma-separated, or "" for any."""
+    raw = request.args.get("agency", "").strip().lower()
+    if raw in ("", "any"):
+        return ""
+    if raw not in AGENCY_GROUPS:
+        abort(400, description=f"Unknown agency: {raw}. Allowed: any, {', '.join(AGENCY_GROUPS)}.")
+    return ",".join(AGENCY_GROUPS[raw])
+
+
+def read_min_acres():
+    """The smallest area to keep, in acres. None or empty means no minimum."""
+    return read_number("min_acres", 0, MAX_MIN_ACRES) or 0
 
 
 def read_bbox():
@@ -139,6 +172,8 @@ def list_areas():
     activities = read_activities()
     city_id = read_number("city", 1, 2**31 - 1, int)
     radius = read_number("radius", 1, MAX_RADIUS_MILES) or DEFAULT_RADIUS_MILES
+    agencies = read_agency()
+    min_acres = read_min_acres()
     if not activities:
         return jsonify(areas=[], count=0)
 
@@ -146,7 +181,8 @@ def list_areas():
     try:
         cursor = conn.cursor(dictionary=True)
         if city_id is None:
-            # Statewide: every area offering at least one of the chosen activities.
+            # Statewide: every area offering at least one of the chosen activities,
+            # managed by the chosen agency (if any) and at least min_acres big.
             cursor.execute(
                 "SELECT a.id, a.name, a.land_type, a.agency, a.county, a.acres, a.url, "
                 "(SELECT JSON_ARRAYAGG(ac.slug) FROM area_activities aa "
@@ -156,8 +192,10 @@ def list_areas():
                 "FROM areas a "
                 "WHERE EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
                 "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
+                "AND (%s = '' OR FIND_IN_SET(a.agency, %s)) "
+                "AND a.acres >= %s "
                 "ORDER BY a.name",
-                (",".join(activities),),
+                (",".join(activities), agencies, agencies, min_acres),
             )
         else:
             cursor.execute("SELECT id FROM cities WHERE id = %s", (city_id,))
@@ -175,8 +213,11 @@ def list_areas():
                 "WHERE ST_Distance_Sphere(a.centroid, c.location) <= %s "
                 "AND EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
                 "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
+                "AND (%s = '' OR FIND_IN_SET(a.agency, %s)) "
+                "AND a.acres >= %s "
                 "ORDER BY distance_mi",
-                (METERS_PER_MILE, city_id, radius * METERS_PER_MILE, ",".join(activities)),
+                (METERS_PER_MILE, city_id, radius * METERS_PER_MILE, ",".join(activities),
+                 agencies, agencies, min_acres),
             )
         rows = cursor.fetchall()
     finally:
@@ -189,6 +230,8 @@ def list_areas():
 def areas_geojson():
     min_lng, min_lat, max_lng, max_lat = read_bbox()
     activities = read_activities()
+    agencies = read_agency()
+    min_acres = read_min_acres()
     if not activities:
         return jsonify(type="FeatureCollection", features=[], truncated=False)
 
@@ -210,9 +253,12 @@ def areas_geojson():
             "WHERE MBRIntersects(a.boundary, ST_GeomFromGeoJSON(%s, 1, 4326)) "
             "AND EXISTS (SELECT 1 FROM area_activities aa JOIN activities ac ON ac.id = aa.activity_id "
             "WHERE aa.area_id = a.id AND FIND_IN_SET(ac.slug, %s)) "
+            "AND (%s = '' OR FIND_IN_SET(a.agency, %s)) "
+            "AND a.acres >= %s "
             "ORDER BY a.acres DESC "
             "LIMIT %s",
-            (GEOJSON_DECIMALS, json.dumps(bbox), ",".join(activities), MAX_POLYGONS + 1),
+            (GEOJSON_DECIMALS, json.dumps(bbox), ",".join(activities),
+             agencies, agencies, min_acres, MAX_POLYGONS + 1),
         )
         rows = cursor.fetchall()
     finally:

@@ -43,6 +43,28 @@
             <div class="activity-toggles" id="activity-toggles"></div>
         </section>
 
+        <!-- 4. Managing agency (N4). The values are the AGENCY_GROUPS keys in blueprints/areas.py -->
+        <section class="panel">
+            <label class="panel-title" for="agency-select">Managed by</label>
+            <select id="agency-select" class="filter-select">
+                <option value="">Any</option>
+                <option value="dnr">Georgia DNR</option>
+                <option value="federal">Federal</option>
+                <option value="local">City or county</option>
+            </select>
+        </section>
+
+        <!-- 5. Minimum size (N4), shaped like the Distance buttons -->
+        <section class="panel">
+            <span class="panel-title" id="acres-label">Minimum size</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="acres-label" id="acres-group">
+                <button type="button" role="radio" data-acres="0">Any</button>
+                <button type="button" role="radio" data-acres="100">100 ac</button>
+                <button type="button" role="radio" data-acres="1000">1,000 ac</button>
+                <button type="button" role="radio" data-acres="10000">10,000 ac</button>
+            </div>
+        </section>
+
         <!-- Selected area details (filled in by app.js) -->
         <section class="panel panel-detail" id="detail-panel" hidden>
             <div class="detail-header">
