@@ -49,11 +49,13 @@ through a pull request the other partner reviews.
 | Harris | #28 | C5 Forecast panel from weather.gov, cached in `weather_forecasts` |
 | Harris | #29 | C7 Saved areas with notes at `/my-areas` |
 | Harris | #30 | C6 River panel and 7-day flow chart from USGS |
-| Harris | #31 | N2 Trip log, full CRUD on the new `trips` table (in review) |
+| Harris | #31 | N2 Trip log, full CRUD on the new `trips` table |
 | Mayes | #32 | C1 Areas tagged through the `area_activities` table |
 | Mayes | #34 | Remove the kit's examples blueprint, page and table (#13) |
 | Mayes | #35 | C2 City, radius and activity search meets its Done when |
-| Harris | #41 | N8 My pins, full CRUD on the new `pins` table (in review) |
+| Mayes | #37 | Add `tzdata` so the app starts on Windows (#36) |
+| Mayes | #40 | C4 Home city and delete account on `/account`, full CRUD on `users` |
+| Harris | #41 | N8 My pins, full CRUD on the new `pins` table |
 
 ## Project documents
 
@@ -77,15 +79,15 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | # | Feature | Owner | Status |
 |---|---|---|---|
 | C1 | Statewide public-lands data, tagged hunting / fishing / hiking through `area_activities` | Mayes | Done, checked on the live site (391 areas, tags read from `area_activities`) (#32) |
-| C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Built, every Done when checked on the live site; in review (#35) |
+| C2 | Search by city, 10–100-mile radius and activity, on a phone too | Mayes | Done, checked on the live site (#35) |
 | C3 | Area page at `/areas/<id>`: description, activities, acres, agency, directions, website | Mayes | Done, checked on the live site (#27) |
-| C4 | Accounts: register, log in, log out; members-only `/account` page, where a member changes their home city or deletes their account (full CRUD on `users`) | Mayes (from Harris, 2026-11-30) | Register, log in, log out done, checked on the live site (#26); home city and delete account: every Done when checked on the live site (#39), Done once #40 merges |
+| C4 | Accounts: register, log in, log out; members-only `/account` page, where a member changes their home city or deletes their account (full CRUD on `users`) | Mayes (from Harris, 2026-11-30) | Done, checked on the live site: register, log in, log out (#26); home city and delete account (#40) |
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Done, checked on the live site (#28) |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | Done, checked on the live site (#30) |
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
 | N1, N3–N7 | "Good to go" badge, boundary mini-map, agency/acreage filters, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
-| N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Built (`blueprints/trips.py`, `templates/trip_edit.html`, panel in `_conditions.html`); in review. Full CRUD for Phase 2 |
-| N8 | Personal pins: drop a pin anywhere on a map with your own description, on **My pins** (`/my-pins`) (added 2026-11-30, #24) | Harris (from Mayes, 2026-12-03) | Built (`blueprints/pins.py`, `templates/my_pins.html`); in review. The third table with full CRUD for Phase 2 |
+| N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Done, checked on the live site (#31). Full CRUD on `trips` |
+| N8 | Personal pins: drop a pin anywhere on a map with your own description, on **My pins** (`/my-pins`) (added 2026-11-30, #24) | Harris (from Mayes, 2026-12-03) | Done, checked on the live site (#41). Full CRUD on `pins` |
 
 ## Problem walkthrough
 
