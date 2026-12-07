@@ -76,7 +76,9 @@
     const centre = [{{ area.lat | tojson }}, {{ area.lng | tojson }}];
     const gauge = {{ gauge | tojson }};
 
-    const miniMap = L.map("area-map", { scrollWheelZoom: false });
+    // The map needs a view before anything is drawn on it: Leaflet can't draw
+    // the outline or the gauge without one (#53). fitBounds sets the real view below.
+    const miniMap = L.map("area-map", { scrollWheelZoom: false }).setView(centre, 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
         attribution: "&copy; OpenStreetMap contributors",
