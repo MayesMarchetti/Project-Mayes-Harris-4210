@@ -185,17 +185,21 @@ to Forecast and River. No other site or app.
 | Who | Phone | Date | Area | Time | Other sites |
 |---|---|---|---|---|---|
 | Mayes | iPhone, Safari | Mon 7 Dec 2026 | Lake Sinclair Boat Ramp | **32.39 s** | None |
+| Mayes (rerun, with #61) | iPhone, Safari | Mon 7 Dec 2026 | Lake Sinclair Boat Ramp | **29.50 s** | None |
+| Harris (with #61) | iPhone, Safari | Mon 7 Dec 2026 | Lake Sinclair Boat Ramp | **31.48 s** | None |
 
-**The result: partly met.** The time is well under two minutes, with no other
+**First run: partly met.** The time was well under two minutes, with no other
 site, and the river flow was there. **But the weekend's forecast was not.** On
-a Monday the area page's forecast shows the next six periods (about three days),
-so it reached Wednesday, not Saturday.
+a Monday the area page's forecast showed the next six periods (about three
+days), so it reached Wednesday, not Saturday. The weekend was in the app, in the
+**Good to go** badge on **My areas** (step 8 above), but that needs an account
+and a saved area, so it is not the path the test describes.
 
-The weekend *is* in the app: the **Good to go** badge on **My areas** reads the
-whole weekend's rain chance (step 8 above). But that needs an account and a
-saved area, so it is not the path the test describes. Showing the weekend on the
-area page itself, for example by including Saturday and Sunday's periods
-whatever the day, would close the gap.
+**The fix, and the rerun: met.** Harris's #61 makes the area page's forecast
+always include the coming Saturday and Sunday, whatever the day. With #61
+deployed to the live site for testing, we each ran the test again: both under
+32 seconds, with the weekend's forecast and the river flow on the area page and
+no other site.
 
 ## Plan against build
 
