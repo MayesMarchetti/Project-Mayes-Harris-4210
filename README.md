@@ -8,6 +8,8 @@
 
 **Live:** <https://iscs2.gcsu.edu:7247/> · health check: <https://iscs2.gcsu.edu:7247/healthz>
 
+**Video:** <https://youtu.be/bbuHpXessbE> (2 minutes, captioned)
+
 ![The Georgia Outdoors map on a laptop: Georgia's public land clustered on the map, with the city, distance, activity, agency and size filters in the sidebar](docs/screenshots/00-desktop-map.jpg)
 
 **Demo login:** `demo@georgia-outdoors.example` / `outdoors-demo-2026`. This is a
