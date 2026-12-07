@@ -52,7 +52,7 @@ land, with each area's forecast and nearest river gauge on one page.
     `templates/my_areas.html`, `templates/_conditions.html`,
     `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`,
     `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`; the
-    weather.gov and USGS integrations. Core C5–C7, Nice-to-have N2 and N8 (N8
+    weather.gov and USGS integrations. Core C5–C7, Nice-to-have N1, N2 and N8 (N8
     taken over from Mayes on 2026-12-03 — see prd.md Scope changes).
   - **Shared** (reviewed PR only): `app.py`, `templates/base.html`,
     `database/schema.sql`, `database/schema.md`, `prd.md`, this file,
@@ -95,7 +95,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - Do not edit `prd.md` sections 1–9; scope changes are a dated row in its Scope changes table plus an issue.
   - Do not add a table or column without asking, and never change `schema.sql` without `schema.md`'s change log and the diagram in the same commit.
   - Do not edit the other partner's files (section 7 of `prd.md`); suggest an issue for them instead.
-  - Do not call weather.gov or USGS from the map's list or GeoJSON routes — only from the area page, one area at a time.
+  - Do not call weather.gov or USGS from the map's list or GeoJSON routes — only from the area page, one area at a time, and from My areas' N1 badge, which reuses the area page's `area_forecast` / `area_river` (cache first, 5-second timeout) for each of the member's own saved areas.
   - Do not create a second Dokku project app. The team has one: `martin-marchetti-project`.
 
 The course pages — each phase's brief, its rubric and the lessons — are on the
