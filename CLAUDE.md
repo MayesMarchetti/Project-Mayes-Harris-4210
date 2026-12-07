@@ -241,6 +241,7 @@ That is the single most common problem in this project. Check it first.
 | `.claude/settings.json` | Blocks Claude Code from reading `.env`. Leave it in place |
 | `.claude/skills/` | Skills: a `SKILL.md` directive plus the scripts it runs. `check-apis` ships as the example |
 | `docs/doe-framework.md` | The Directive / Orchestration / Execution pattern the skills follow |
+| `docs/screenshots/` | Screenshots of the live app for README's problem walkthrough. Retake them when a page they show changes |
 
 **A route and a template are two halves of one page.** `app.py` decides *what*
 the page says; the file in `templates/` decides *how it looks*. Changing the
