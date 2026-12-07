@@ -8,6 +8,8 @@
 
 **Live:** <https://iscs2.gcsu.edu:7247/> · health check: <https://iscs2.gcsu.edu:7247/healthz>
 
+![The Georgia Outdoors map on a laptop: Georgia's public land clustered on the map, with the city, distance, activity, agency and size filters in the sidebar](docs/screenshots/00-desktop-map.jpg)
+
 **Demo login:** `demo@georgia-outdoors.example` / `outdoors-demo-2026`. This is a
 public demo account from `database/seed_data.sql`, not a secret: sign in to see
 **My areas**, **My pins** and the trip log on an area page (try Cedar Creek WMA)
@@ -106,10 +108,83 @@ today; everything else is planned for Modules 7–8 and tracked in the
 
 ## Problem walkthrough
 
-_TODO (Phase 3): the original problem, then the exact sequence of steps one
-person takes in the application to deal with it, with a screenshot at each
-step. Not a feature tour — the story of one person with one problem, start to
-finish._
+**The problem.** It is Friday night in Milledgeville, and Mayes wants to fish
+somewhere close on Saturday morning. Before Georgia Outdoors that meant four or
+five sites that don't know about each other: the DNR's WMA pages and its
+regulations PDF to find public water, Google Maps to see how far each one is, a
+weather app for the nearest town (not the lake), and the USGS Water Dashboard to
+see whether the river is up. The river check is the one that gets skipped, and
+the one that ruins a fishing trip. (`prd.md` sections 1–3.)
+
+**What Mayes does now, on a phone.** Screenshots are from the live site,
+taken on Monday 7 December 2026, at phone size.
+
+**1. Open the site.** The map opens on all of Georgia's public land that is open
+for hunting, fishing or hiking: 391 areas, clustered.
+
+<img src="docs/screenshots/01-map-phone.jpg" alt="The map on a phone, with clusters of areas across Georgia and the menu button at the top left" width="300">
+
+**2. Narrow it to what Mayes wants.** The menu opens the filters: **Near a city**
+→ Milledgeville, **Distance** → 25 mi, and **Activities** → Fishing only. Two
+areas are left, nearest first: Lake Sinclair Boat Ramp (8.8 mi) and Cedar Creek
+WMA. (**Managed by** and **Minimum size** can narrow it further.)
+
+<img src="docs/screenshots/02-search-filters.jpg" alt="The filters: Milledgeville, 25 miles, Fishing only, and the two areas that match" width="300">
+
+**3. Pick Lake Sinclair Boat Ramp.** The map flies to it and shows what it is,
+who manages it and how big it is, with **Area page**, **Directions** and the
+agency's own website.
+
+<img src="docs/screenshots/04-area-on-map.jpg" alt="Lake Sinclair Boat Ramp's popup on the map: description, type, acreage, agency, county and buttons" width="300">
+
+**4. Open its area page.** Everything about this one place is on one page that
+can be texted to a friend: what it is, the activities, directions, and a
+mini-map of its outline with the nearest river gauge marked.
+
+<img src="docs/screenshots/05-area-page.jpg" alt="The area page for Lake Sinclair Boat Ramp: name, Fishing, description, details, Directions, and the mini-map" width="300">
+<img src="docs/screenshots/05b-mini-map.jpg" alt="The mini-map: the boat ramp's small outline on Lake Sinclair and the gauge on the Oconee at Milledgeville, labelled" width="300">
+
+**5. Check the forecast, for the ramp, not the town.** The weather.gov forecast
+for the area's own centre point: today's afternoon is sunny and dry, and rain
+moves in on Wednesday.
+
+<img src="docs/screenshots/06-forecast.jpg" alt="Forecast panel: six periods with temperature, rain chance and conditions, from the National Weather Service" width="300">
+
+**6. Check the river: the step that used to get skipped.** The nearest USGS gauge
+(Oconee River at Milledgeville, 8.8 mi away) is right under the forecast, with
+the latest flow, the gage height and a 7-day flow chart. This week the flow
+jumped after Sunday night's rain, from 335 to 521 ft³/s: rising.
+
+<img src="docs/screenshots/07-river.jpg" alt="River panel: Oconee River at Milledgeville, flow 521 cubic feet per second, gage height 7.41 feet, and a 7-day chart rising on Sunday" width="300">
+
+**7. Save it, with a note.** Signed in, Mayes saves the area to **My areas** with
+a note for next time.
+
+<img src="docs/screenshots/08-save-with-note.jpg" alt="The Save form with the note: Bass are on the points early. Check the Oconee flow before going." width="300">
+
+**8. Friday night next week: check the whole list at once.** **My areas** puts a
+**Good to go** or **Check conditions** badge on every saved area, combining the
+weekend's rain chance (weather.gov) with whether the river is below its 7-day
+median (USGS). Today both say **Check conditions**: a 60% chance of rain this
+weekend, and both rivers at or above their median after Sunday's rain. So
+Mayes waits for the water to drop, without having opened another site.
+
+<img src="docs/screenshots/09-my-areas.jpg" alt="My areas: Lake Sinclair Boat Ramp and Cedar Creek WMA, each with a Check conditions badge, the reason, and the note" width="300">
+
+## Plan against build
+
+`prd.md` is the Phase 1 contract and is unedited; every change since is a dated
+row in its **Scope changes** table and an issue. What was built differently from
+the plan, and why:
+
+| What changed | Why | Where |
+|---|---|---|
+| C4 Accounts moved from Harris to Mayes, and gained change home city and delete account | Mayes's map and saved areas both needed accounts first; full CRUD on `users` | prd.md Scope changes 2026-11-30 and 2026-12-03, #39 |
+| C6 finds gauges with USGS `time-series-metadata` and reads `continuous?time=P7D`, not `monitoring-locations` and `latest-continuous` as section 8 says | Most stations near an area don't measure flow; this finds the ones that do, and gets the 7 days the chart needs in one call | prd.md Scope changes 2026-12-02, #30 |
+| C1's count is checked against areas with at least one activity (391), not every row in `areas` (2035) | The pipeline keeps every public area; the map shows the ones with hunting, fishing or hiking | prd.md Scope changes 2026-12-03, #44 |
+| N8 Personal pins added, then moved from Mayes to Harris | Pins were part of the problem (Google Maps pins with no notes); Harris built them as the third CRUD table | prd.md Scope changes 2026-11-30 and 2026-12-03, #24 |
+| Nice-to-have built: N1, N2, N3, N4, N8. Not built: N5 season dates, N6 shared lists, N7 sunrise/sunset | Core first, then the Nice-to-haves that answer "should I go this weekend?" (N1, N3) and the CRUD tables | Nice-to-have milestone |
+| Known gaps, still open | A closer gauge can be missed when another area's is cached (#33); one shared nearest-gauge query (#50); N1 against slow APIs and the chart's x-axis title (#52) | Issues |
 
 ## Configuration
 
@@ -187,6 +262,7 @@ If your prompt does not start with `(venv)`, the activate line did not run, and
 | `database/schema.sql`, `seed_data.sql` | The tables (see `schema.md`), and the starting rows: cities, activities, and the public demo member with saved areas, trips and pins |
 | `database/schema.md`, `database/diagram/` | Why the schema is the shape it is, with a change log, and its diagram |
 | `CLAUDE.md`, `prd.md`, `.github/`, `.claude/`, `docs/` | The course's process files |
+| `docs/screenshots/` | The finished app at phone size, used by the problem walkthrough above (taken from the live site on 2026-12-07) |
 | `.env.example` | Every variable the app reads, by name, with no values |
 
 A route and a template are two halves of one page. `app.py` decides *what* the
