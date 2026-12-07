@@ -68,6 +68,7 @@ through a pull request the other partner reviews.
 | Mayes | #48 | N4 Map filters: Managed by (agency) and Minimum size (acres) |
 | Mayes | #49 | N3 Mini-map on the area page: the boundary and the nearest gauge |
 | Harris | #51 | N1 Good to go badge on My areas: weather.gov and USGS combined (#14) |
+| Harris | #57 | N1 badge stops calling the APIs after 10 s; flow chart's x-axis titled (#52) |
 
 ## Project documents
 
