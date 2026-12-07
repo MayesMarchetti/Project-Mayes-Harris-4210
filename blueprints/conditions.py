@@ -27,6 +27,7 @@ never allowed to make the page crash.
 
 import json
 import math
+import statistics
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -71,6 +72,25 @@ def _fetch_forecast(grid_id, grid_x, grid_y):
     # "this forecast was written at" time, stored as UTC without the offset.
     updated = datetime.fromisoformat(forecast["updateTime"]).replace(tzinfo=None)
     return forecast["periods"], updated
+
+
+def _weekend_rain(periods):
+    """The highest chance of rain, in percent, across the coming weekend's
+    periods (Saturday and Sunday, day and night), or None if the forecast has
+    none. weather.gov leaves the chance empty when there is none, so that
+    counts as 0. Used by N1's "Good to go" badge on My areas."""
+    chances = []
+    for period in periods:
+        try:
+            start = datetime.fromisoformat(period["startTime"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if start.weekday() >= 5:  # 5 is Saturday, 6 is Sunday
+            chance = (period.get("probabilityOfPrecipitation") or {}).get("value")
+            chances.append(chance or 0)
+        elif chances:
+            break  # the weekend is over: do not count the one after it
+    return max(chances) if chances else None
 
 
 @conditions_bp.app_template_global()
@@ -156,7 +176,13 @@ def area_forecast(area):
     fetched = datetime.fromtimestamp(int(cached["fetched"]), GEORGIA_TIME)
     as_of = fetched.strftime("%I:%M %p, %b %d").lstrip("0")
 
-    return {"periods": periods[:PERIODS_SHOWN], "as_of": as_of, "stale": stale}
+    return {
+        "periods": periods[:PERIODS_SHOWN],
+        "as_of": as_of,
+        "stale": stale,
+        # All of the periods, not just the six shown, so Saturday is in reach.
+        "weekend_rain": _weekend_rain(periods),
+    }
 
 
 # --- River conditions (Core C6) -----------------------------------------------
@@ -355,7 +381,10 @@ def _river_panel(gauge, rows, stale):
     flows = [r for r in rows if r["flow_cfs"] is not None]
 
     summary = ""
+    median_flow = None
     if flows:
+        # N1: is the river lower than usual for this week?
+        median_flow = statistics.median(float(r["flow_cfs"]) for r in flows)
         first, last = float(flows[0]["flow_cfs"]), float(flows[-1]["flow_cfs"])
         if last > first * 1.1:
             trend = "rising"
@@ -383,4 +412,6 @@ def _river_panel(gauge, rows, stale):
         ],
         "chart_flows": [float(r["flow_cfs"]) for r in flows],
         "summary": summary,
+        "median_flow": median_flow,
+        "below_median": float(flows[-1]["flow_cfs"]) < median_flow if flows else None,
     }

@@ -37,7 +37,7 @@ river flow in under two minutes, without opening any other website.
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
 | Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register / log in / log out); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 and Nice-to-have N3 and N4 | <https://iscs2.gcsu.edu:7247/> |
-| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `blueprints/pins.py` (My pins), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`, `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N2 and N8 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
+| Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `blueprints/pins.py` (My pins), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`, `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N1, N2 and N8 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
 The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
 both partners deploy the same commit of `main` to it. Shared files (`app.py`,
@@ -67,6 +67,7 @@ through a pull request the other partner reviews.
 | Mayes | #47 | Seed data: a public demo member with saved areas, trips and pins (#46) |
 | Mayes | #48 | N4 Map filters: Managed by (agency) and Minimum size (acres) |
 | Mayes | #49 | N3 Mini-map on the area page: the boundary and the nearest gauge |
+| Harris | #51 | N1 Good to go badge on My areas: weather.gov and USGS combined (#14) |
 
 ## Project documents
 
@@ -96,7 +97,8 @@ today; everything else is planned for Modules 7–8 and tracked in the
 | C5 | Forecast for the area from weather.gov, cached for an hour | Harris | Done, checked on the live site (#28) |
 | C6 | Nearest USGS river gauge and a 7-day flow chart | Harris | Done, checked on the live site (#30) |
 | C7 | Saved areas with notes at `/my-areas` | Harris | Done, checked on the live site (#29) |
-| N1, N5–N7 | "Good to go" badge, season dates, shared lists, sunrise/sunset | — | Nice-to-have |
+| N1 | **Good to go** or **Check conditions** badge on each saved area on My areas, combining the weekend rain chance (weather.gov, under 40%) and the nearest gauge's flow against its 7-day median (USGS), with the reason. An area with no gauge is judged on the forecast alone, and says so. This is where the two APIs work together | Harris | Done, checked on the live site (#14) |
+| N5–N7 | Season dates, shared lists, sunrise/sunset | — | Nice-to-have |
 | N3 | A mini-map on the area page with the area's outline and its nearest river gauge, labelled | Mayes | Done, checked on the live site (#16) |
 | N4 | Filter the map by who manages the land (**Managed by**: Georgia DNR, Federal, City or county) and a **Minimum size** in acres | Mayes | Done, checked on the live site (#17) |
 | N2 | Trip log: date, activity and notes per trip, on the area page (`trips` table) | Harris | Done, checked on the live site (#31). Full CRUD on `trips` |

@@ -4,7 +4,8 @@
 
 {#
   My areas (Core C7). blueprints/saved.py my_areas() sends `saved`: one row
-  per saved area, with area_id, name, county, agency, note and saved_at.
+  per saved area, with area_id, name, county, agency, note, saved_at and
+  badge ({"good": True/False, "reason": "..."}, Nice-to-have N1).
   Every button here is a POST form, because each one changes data.
 #}
 {% block content %}
@@ -20,6 +21,16 @@
             <p class="small text-muted mb-2">
                 {% if row.county %}{{ row.county }}{% endif %}{% if row.county and row.agency %} · {% endif %}{% if row.agency %}{{ row.agency }}{% endif %}
                 · Saved {{ row.saved_at.strftime('%b %d, %Y') }}
+            </p>
+
+            {# N1: weather.gov and USGS together, from saved.py _weekend_badge #}
+            <p class="mb-2">
+                {% if row.badge.good %}
+                    <span class="badge text-bg-success">Good to go</span>
+                {% else %}
+                    <span class="badge text-bg-warning">Check conditions</span>
+                {% endif %}
+                <span class="small text-muted">{{ row.badge.reason }}</span>
             </p>
 
             {# Update: the note #}

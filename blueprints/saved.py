@@ -18,17 +18,24 @@ or change member B's list, whatever they type into the URL or the form.
 
 The Save button itself is on the area page, in templates/_conditions.html,
 which calls saved_area(area) below to know whether to show "Save" or "Saved".
+
+Each saved area on My areas also gets a "Good to go" or "Check conditions"
+badge (Nice-to-have N1, _weekend_badge below). It is where the two APIs work
+together: the weekend's rain chance from weather.gov and the river's flow
+from USGS, combined into one answer neither could give alone.
 """
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 from mysql.connector import IntegrityError
 
 from blueprints.auth import login_required
+from blueprints.conditions import area_forecast, area_river
 from database import get_connection
 
 saved_bp = Blueprint("saved", __name__)
 
 MAX_NOTE_LENGTH = 500  # saved_areas.note is VARCHAR(500)
+RAIN_LIMIT = 40        # N1: a weekend rain chance at or above this, in percent, is wet
 
 # MySQL's error numbers for the two ways an INSERT here can be refused.
 DUPLICATE_ROW = 1062  # the PRIMARY KEY (user_id, area_id): already saved
@@ -42,6 +49,39 @@ def _note_from_form():
         flash(f"Notes can be at most {MAX_NOTE_LENGTH} characters.", "danger")
         return None
     return note
+
+
+def _weekend_badge(area):
+    """N1: {"good": True/False, "reason": "..."} for one saved area.
+
+    Good to go means the weekend's highest rain chance is under RAIN_LIMIT and
+    the nearest gauge's latest flow is below its 7-day median. An area with no
+    gauge, or whose river data is unavailable, is judged on the forecast alone,
+    and the reason says so. area_forecast and area_river are the same
+    functions the area page uses: each reads its cache table first, has a
+    5-second timeout, and never raises, so neither API can break this page.
+    """
+    forecast = area_forecast(area)
+    rain = forecast["weekend_rain"] if forecast else None
+    if rain is None:
+        return {"good": False, "reason": "Weekend forecast unavailable right now."}
+
+    good = rain < RAIN_LIMIT
+    reasons = [f"{rain}% chance of rain this weekend"]
+
+    river = area_river(area)
+    if river["status"] == "ok" and river["below_median"] is not None:
+        if river["below_median"]:
+            reasons.append(f"{river['gauge_name']} is below its 7-day median flow")
+        else:
+            good = False
+            reasons.append(f"{river['gauge_name']} is at or above its 7-day median flow")
+    elif river["status"] == "none":
+        reasons.append("no river gauge within 15 miles, so judged on the forecast alone")
+    else:
+        reasons.append("river data unavailable right now, so judged on the forecast alone")
+
+    return {"good": good, "reason": "; ".join(reasons) + "."}
 
 
 @saved_bp.app_template_global()
@@ -68,14 +108,17 @@ def saved_area(area):
 @saved_bp.route("/my-areas")
 @login_required
 def my_areas():
-    """Read: every area this member saved, newest first, with the area's name."""
+    """Read: every area this member saved, newest first, with the area's name
+    and its N1 badge."""
     conn = get_connection()
     try:
         cursor = conn.cursor(dictionary=True)
         # The JOIN is the many-to-many at work: saved_areas holds only the two
         # ids and the note; the area's name and county come from areas.
         cursor.execute(
-            "SELECT s.area_id, s.note, s.saved_at, a.name, a.county, a.agency "
+            "SELECT s.area_id, s.note, s.saved_at, a.name, a.county, a.agency, "
+            # id, lat and lng are what area_forecast and area_river need.
+            "a.id, ST_Latitude(a.centroid) AS lat, ST_Longitude(a.centroid) AS lng "
             "FROM saved_areas s JOIN areas a ON a.id = s.area_id "
             "WHERE s.user_id = %s "
             "ORDER BY s.saved_at DESC",
@@ -84,6 +127,8 @@ def my_areas():
         rows = cursor.fetchall()
     finally:
         conn.close()
+    for row in rows:
+        row["badge"] = _weekend_badge(row)
     return render_template(
         "my_areas.html", saved=rows, max_note_length=MAX_NOTE_LENGTH
     )
