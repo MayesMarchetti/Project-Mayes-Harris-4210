@@ -25,6 +25,8 @@ together: the weekend's rain chance from weather.gov and the river's flow
 from USGS, combined into one answer neither could give alone.
 """
 
+import time
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 from mysql.connector import IntegrityError
 
@@ -36,6 +38,13 @@ saved_bp = Blueprint("saved", __name__)
 
 MAX_NOTE_LENGTH = 500  # saved_areas.note is VARCHAR(500)
 RAIN_LIMIT = 40        # N1: a weekend rain chance at or above this, in percent, is wet
+# N1: how long My areas may spend asking the APIs, in seconds (#52). gunicorn
+# stops a request at 30 s. One area's slowest call is USGS (up to 3 calls at
+# 5 s = 15 s), so a call started just inside 10 s still ends by about 25 s.
+BADGE_BUDGET_SECONDS = 10
+# What an area past the budget says: it was not asked, not refused (#57 review).
+SKIPPED = ("Not checked this time: weather.gov and USGS were slow, "
+           "so the page stopped asking to stay fast.")
 
 # MySQL's error numbers for the two ways an INSERT here can be refused.
 DUPLICATE_ROW = 1062  # the PRIMARY KEY (user_id, area_id): already saved
@@ -51,7 +60,7 @@ def _note_from_form():
     return note
 
 
-def _weekend_badge(area):
+def _weekend_badge(area, deadline):
     """N1: {"good": True/False, "reason": "..."} for one saved area.
 
     Good to go means the weekend's highest rain chance is under RAIN_LIMIT and
@@ -60,7 +69,13 @@ def _weekend_badge(area):
     and the reason says so. area_forecast and area_river are the same
     functions the area page uses: each reads its cache table first, has a
     5-second timeout, and never raises, so neither API can break this page.
+
+    deadline is the time.monotonic() after which no more API calls start: when
+    the APIs are slow, the areas left over get "Check conditions" instead of
+    the whole page running past gunicorn's 30 seconds (#52).
     """
+    if time.monotonic() > deadline:
+        return {"good": False, "reason": SKIPPED}
     forecast = area_forecast(area)
     rain = forecast["weekend_rain"] if forecast else None
     if rain is None:
@@ -69,7 +84,7 @@ def _weekend_badge(area):
     good = rain < RAIN_LIMIT
     reasons = [f"{rain}% chance of rain this weekend"]
 
-    river = area_river(area)
+    river = area_river(area) if time.monotonic() <= deadline else {"status": "skipped"}
     if river["status"] == "ok" and river["below_median"] is not None:
         if river["below_median"]:
             reasons.append(f"{river['gauge_name']} is below its 7-day median flow")
@@ -78,6 +93,8 @@ def _weekend_badge(area):
             reasons.append(f"{river['gauge_name']} is at or above its 7-day median flow")
     elif river["status"] == "none":
         reasons.append("no river gauge within 15 miles, so judged on the forecast alone")
+    elif river["status"] == "skipped":
+        reasons.append("river not checked this time to keep the page fast, so judged on the forecast alone")
     else:
         reasons.append("river data unavailable right now, so judged on the forecast alone")
 
@@ -127,8 +144,9 @@ def my_areas():
         rows = cursor.fetchall()
     finally:
         conn.close()
+    deadline = time.monotonic() + BADGE_BUDGET_SECONDS
     for row in rows:
-        row["badge"] = _weekend_badge(row)
+        row["badge"] = _weekend_badge(row, deadline)
     return render_template(
         "my_areas.html", saved=rows, max_note_length=MAX_NOTE_LENGTH
     )
