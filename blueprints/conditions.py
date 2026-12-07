@@ -74,22 +74,32 @@ def _fetch_forecast(grid_id, grid_x, grid_y):
     return forecast["periods"], updated
 
 
-def _weekend_rain(periods):
-    """The highest chance of rain, in percent, across the coming weekend's
-    periods (Saturday and Sunday, day and night), or None if the forecast has
-    none. weather.gov leaves the chance empty when there is none, so that
-    counts as 0. Used by N1's "Good to go" badge on My areas."""
-    chances = []
+def _weekend_periods(periods):
+    """The coming weekend's periods (Saturday and Sunday, day and night), in
+    order. On a Saturday or Sunday it is this weekend's periods still to come.
+    Used for the forecast panel (#60) and N1's badge."""
+    weekend = []
     for period in periods:
         try:
             start = datetime.fromisoformat(period["startTime"])
         except (KeyError, TypeError, ValueError):
             continue
         if start.weekday() >= 5:  # 5 is Saturday, 6 is Sunday
-            chance = (period.get("probabilityOfPrecipitation") or {}).get("value")
-            chances.append(chance or 0)
-        elif chances:
+            weekend.append(period)
+        elif weekend:
             break  # the weekend is over: do not count the one after it
+    return weekend
+
+
+def _weekend_rain(periods):
+    """The highest chance of rain, in percent, across the coming weekend's
+    periods, or None if the forecast has none. weather.gov leaves the chance
+    empty when there is none, so that counts as 0. Used by N1's "Good to go"
+    badge on My areas."""
+    chances = [
+        (period.get("probabilityOfPrecipitation") or {}).get("value") or 0
+        for period in _weekend_periods(periods)
+    ]
     return max(chances) if chances else None
 
 
@@ -97,7 +107,7 @@ def _weekend_rain(periods):
 def area_forecast(area):
     """The forecast panel's data for one area, or None if there is none.
 
-    Returns {"periods": [...6 periods...], "as_of": "9:42 AM, Dec 01",
+    Returns {"periods": [...the next 6 periods, then the weekend...], "as_of": "9:42 AM, Dec 01",
     "stale": False}. "stale" is True when weather.gov did not answer and this
     is the last forecast saved. app_template_global() is what lets
     _conditions.html call this by name.
@@ -176,8 +186,13 @@ def area_forecast(area):
     fetched = datetime.fromtimestamp(int(cached["fetched"]), GEORGIA_TIME)
     as_of = fetched.strftime("%I:%M %p, %b %d").lstrip("0")
 
+    # The next six periods, then the coming weekend's periods that are not
+    # already among them, so the weekend is on the page whatever the day (#60).
+    shown = periods[:PERIODS_SHOWN]
+    shown += [period for period in _weekend_periods(periods) if period not in shown]
+
     return {
-        "periods": periods[:PERIODS_SHOWN],
+        "periods": shown,
         "as_of": as_of,
         "stale": stale,
         # All of the periods, not just the six shown, so Saturday is in reach.
