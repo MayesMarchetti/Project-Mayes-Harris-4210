@@ -42,6 +42,9 @@ RAIN_LIMIT = 40        # N1: a weekend rain chance at or above this, in percent,
 # stops a request at 30 s. One area's slowest call is USGS (up to 3 calls at
 # 5 s = 15 s), so a call started just inside 10 s still ends by about 25 s.
 BADGE_BUDGET_SECONDS = 10
+# What an area past the budget says: it was not asked, not refused (#57 review).
+SKIPPED = ("Not checked this time: weather.gov and USGS were slow, "
+           "so the page stopped asking to stay fast.")
 
 # MySQL's error numbers for the two ways an INSERT here can be refused.
 DUPLICATE_ROW = 1062  # the PRIMARY KEY (user_id, area_id): already saved
@@ -72,7 +75,7 @@ def _weekend_badge(area, deadline):
     the whole page running past gunicorn's 30 seconds (#52).
     """
     if time.monotonic() > deadline:
-        return {"good": False, "reason": "Weekend forecast unavailable right now."}
+        return {"good": False, "reason": SKIPPED}
     forecast = area_forecast(area)
     rain = forecast["weekend_rain"] if forecast else None
     if rain is None:
@@ -81,7 +84,7 @@ def _weekend_badge(area, deadline):
     good = rain < RAIN_LIMIT
     reasons = [f"{rain}% chance of rain this weekend"]
 
-    river = area_river(area) if time.monotonic() <= deadline else {"status": "unavailable"}
+    river = area_river(area) if time.monotonic() <= deadline else {"status": "skipped"}
     if river["status"] == "ok" and river["below_median"] is not None:
         if river["below_median"]:
             reasons.append(f"{river['gauge_name']} is below its 7-day median flow")
@@ -90,6 +93,8 @@ def _weekend_badge(area, deadline):
             reasons.append(f"{river['gauge_name']} is at or above its 7-day median flow")
     elif river["status"] == "none":
         reasons.append("no river gauge within 15 miles, so judged on the forecast alone")
+    elif river["status"] == "skipped":
+        reasons.append("river not checked this time to keep the page fast, so judged on the forecast alone")
     else:
         reasons.append("river data unavailable right now, so judged on the forecast alone")
 
