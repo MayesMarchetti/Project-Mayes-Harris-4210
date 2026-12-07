@@ -40,7 +40,7 @@ river flow in under two minutes, without opening any other website.
 
 | Partner | GitHub | Owns | Live app |
 |---|---|---|---|
-| Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register / log in / log out); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 and Nice-to-have N3 and N4 | <https://iscs2.gcsu.edu:7247/> |
+| Mayes Marchetti (CBIS 4210) | [@MayesMarchetti](https://github.com/MayesMarchetti) | **The areas and the map.** `blueprints/areas.py` (map API routes and the `/areas/<id>` page), `templates/index.html`, `templates/area.html`, `static/js/`, the data pipeline in `pipeline/`, accounts in `blueprints/auth.py` and `templates/auth/` (register, log in, log out, and `/account` to change home city or delete the account); tables `areas`, `cities`, `activities`, `area_activities`, `users`. Core C1–C4 and Nice-to-have N3 and N4 | <https://iscs2.gcsu.edu:7247/> |
 | Harris Whiddon (CBIS 4210) | [@whiddonharris-svg](https://github.com/whiddonharris-svg) | **People and conditions.** `blueprints/saved.py` (`/my-areas`), `blueprints/conditions.py` (weather.gov and USGS integrations), `blueprints/trips.py` (trip log), `blueprints/pins.py` (My pins), `templates/my_areas.html`, `templates/_conditions.html`, `templates/trip_edit.html`, `templates/my_pins.html`; tables `saved_areas`, `trips`, `pins`, `weather_forecasts`, `river_gauges`, `river_readings`. Core C5–C7, Nice-to-have N1, N2 and N8 | <https://iscs2.gcsu.edu:7247/> (the same team app) |
 
 The team has **one** Dokku app, `martin-marchetti-project`, created by Mayes;
@@ -72,7 +72,13 @@ through a pull request the other partner reviews.
 | Mayes | #48 | N4 Map filters: Managed by (agency) and Minimum size (acres) |
 | Mayes | #49 | N3 Mini-map on the area page: the boundary and the nearest gauge |
 | Harris | #51 | N1 Good to go badge on My areas: weather.gov and USGS combined (#14) |
+| Mayes | #54 | Fix the N3 mini-map drawing no outline or gauge |
+| Mayes | #56 | README: the problem walkthrough with screenshots, and plan against build |
 | Harris | #57 | N1 badge stops calling the APIs after 10 s; flow chart's x-axis titled (#52) |
+| Mayes | #59 | README: the success test, answered (#58) |
+| Harris | #61 | C5 The area page's forecast always includes the coming weekend (#60) |
+| Mayes | #62 | README: the forecast screenshot retaken with the weekend |
+| Mayes | #63 | README: the project video linked at the top |
 
 ## Project documents
 
@@ -216,6 +222,7 @@ the plan, and why:
 | C6 finds gauges with USGS `time-series-metadata` and reads `continuous?time=P7D`, not `monitoring-locations` and `latest-continuous` as section 8 says | Most stations near an area don't measure flow; this finds the ones that do, and gets the 7 days the chart needs in one call | prd.md Scope changes 2026-12-02, #30 |
 | C1's count is checked against areas with at least one activity (391), not every row in `areas` (2035) | The pipeline keeps every public area; the map shows the ones with hunting, fishing or hiking | prd.md Scope changes 2026-12-03, #44 |
 | N8 Personal pins added, then moved from Mayes to Harris | Pins were part of the problem (Google Maps pins with no notes); Harris built them as the third CRUD table | prd.md Scope changes 2026-11-30 and 2026-12-03, #24 |
+| C5's forecast panel shows the coming weekend on any day, not only the next six periods | Our first success test, on a Monday, showed the forecast only to Wednesday, so the test's "weekend forecast" wasn't on the area page. Harris fixed it and we reran the test: met | #60, #61, and "The success test, answered" above |
 | Nice-to-have built: N1, N2, N3, N4, N8. Not built: N5 season dates, N6 shared lists, N7 sunrise/sunset | Core first, then the Nice-to-haves that answer "should I go this weekend?" (N1, N3) and the CRUD tables | Nice-to-have milestone |
 | Known gaps, still open | A closer gauge can be missed when another area's is cached (#33); one shared nearest-gauge query (#50) | Issues |
 
