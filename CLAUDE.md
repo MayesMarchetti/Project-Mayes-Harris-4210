@@ -62,7 +62,7 @@ land, with each area's forecast and nearest river gauge on one page.
   - C2 Search by city, radius and activity on the map (Mayes)
   - C3 Area page at `/areas/<id>` (Mayes)
   - C4 Accounts: register, log in, log out; on `/account`, change home city and delete the account, so `users` has full CRUD (Mayes; was Harris until 2026-11-30)
-  - C5 Forecast panel on the area page, from weather.gov (Harris)
+  - C5 Forecast panel on the area page, from weather.gov: the next six periods plus the coming weekend, on any day (#61) (Harris)
   - C6 River panel and 7-day flow chart on the area page, from USGS (Harris)
   - C7 Saved areas with notes at `/my-areas` (Harris)
 - **Tables** (detail and ON DELETE reasons in `database/schema.md`):
