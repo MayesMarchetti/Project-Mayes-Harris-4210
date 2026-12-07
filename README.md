@@ -146,10 +146,11 @@ mini-map of its outline with the nearest river gauge marked.
 <img src="docs/screenshots/05b-mini-map.jpg" alt="The mini-map: the boat ramp's small outline on Lake Sinclair and the gauge on the Oconee at Milledgeville, labelled" width="300">
 
 **5. Check the forecast, for the ramp, not the town.** The weather.gov forecast
-for the area's own centre point: today's afternoon is sunny and dry, and rain
-moves in on Wednesday.
+for the area's own centre point: the next six periods, then the coming weekend,
+whatever day it is (#61). Rain moves in on Wednesday, but Saturday is sunny and
+dry: a good morning to fish.
 
-<img src="docs/screenshots/06-forecast.jpg" alt="Forecast panel: six periods with temperature, rain chance and conditions, from the National Weather Service" width="300">
+<img src="docs/screenshots/06-forecast.jpg" alt="Forecast panel: the next six periods, then Saturday, Saturday Night, Sunday and Sunday Night, each with temperature, rain chance and conditions, from the National Weather Service" width="300">
 
 **6. Check the river: the step that used to get skipped.** The nearest USGS gauge
 (Oconee River at Milledgeville, 8.8 mi away) is right under the forecast, with
