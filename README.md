@@ -173,25 +173,6 @@ Mayes waits for the water to drop, without having opened another site.
 
 <img src="docs/screenshots/09-my-areas.jpg" alt="My areas: Lake Sinclair Boat Ramp and Cedar Creek WMA, each with a Check conditions badge, the reason, and the note" width="300">
 
-## The success test, answered
-
-**The test** (`prd.md` section 4): *on a phone, one of us picks a fishing area
-within 25 miles of Milledgeville and sees its weekend forecast and nearest river
-flow in under two minutes, without opening any other website.*
-
-_TO FILL IN, from a real timed run on each of our phones (steps 1–6 above,
-starting from the home page):_
-
-| Who | Phone | Time | Under 2 minutes? | What took longest |
-|---|---|---|---|---|
-| Mayes | _…_ | _…_ | _…_ | _…_ |
-| Harris | _…_ | _…_ | _…_ | _…_ |
-
-_One honest note either way: the forecast is for the area's own centre point and
-shows the next six periods (three days), so on a Monday or Tuesday it may not
-reach Saturday yet; the **Good to go** badge on My areas does read the whole
-weekend._
-
 ## Plan against build
 
 `prd.md` is the Phase 1 contract and is unedited; every change since is a dated
