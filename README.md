@@ -67,6 +67,7 @@ through a pull request the other partner reviews.
 | Mayes | #47 | Seed data: a public demo member with saved areas, trips and pins (#46) |
 | Mayes | #48 | N4 Map filters: Managed by (agency) and Minimum size (acres) |
 | Mayes | #49 | N3 Mini-map on the area page: the boundary and the nearest gauge |
+| Harris | #51 | N1 Good to go badge on My areas: weather.gov and USGS combined (#14) |
 
 ## Project documents
 
