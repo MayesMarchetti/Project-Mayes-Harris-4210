@@ -185,7 +185,7 @@ the plan, and why:
 | C1's count is checked against areas with at least one activity (391), not every row in `areas` (2035) | The pipeline keeps every public area; the map shows the ones with hunting, fishing or hiking | prd.md Scope changes 2026-12-03, #44 |
 | N8 Personal pins added, then moved from Mayes to Harris | Pins were part of the problem (Google Maps pins with no notes); Harris built them as the third CRUD table | prd.md Scope changes 2026-11-30 and 2026-12-03, #24 |
 | Nice-to-have built: N1, N2, N3, N4, N8. Not built: N5 season dates, N6 shared lists, N7 sunrise/sunset | Core first, then the Nice-to-haves that answer "should I go this weekend?" (N1, N3) and the CRUD tables | Nice-to-have milestone |
-| Known gaps, still open | A closer gauge can be missed when another area's is cached (#33); one shared nearest-gauge query (#50); N1 against slow APIs and the chart's x-axis title (#52) | Issues |
+| Known gaps, still open | A closer gauge can be missed when another area's is cached (#33); one shared nearest-gauge query (#50) | Issues |
 
 ## Configuration
 
