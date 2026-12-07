@@ -6,8 +6,6 @@
 
 # Georgia Outdoors
 
-**Video (2–3 min):** _TO ADD: the YouTube link, once it is uploaded (Unlisted or Public)_
-
 **Live:** <https://iscs2.gcsu.edu:7247/> · health check: <https://iscs2.gcsu.edu:7247/healthz>
 
 ![The Georgia Outdoors map on a laptop: Georgia's public land clustered on the map, with the city, distance, activity, agency and size filters in the sidebar](docs/screenshots/00-desktop-map.jpg)
